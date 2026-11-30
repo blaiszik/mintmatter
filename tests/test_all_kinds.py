@@ -69,9 +69,23 @@ def test_ships_at_nature_widths(kind: str, width: str) -> None:
     assert abs(exp.width_mm - JOURNALS["nature"].widths_mm[width]) < 0.1
     assert exp.ship, exp.issues
     assert not (_rules(exp) & LAYOUT_RULES), exp.issues
+    if width == "single":
+        # Check drawn text and text surfaces on the same Nature single-column render (no raw markup).
+        for text in _drawn_texts(exp.fig):
+            shown = _shown(text)
+            assert not re.search(r"[A-Za-z0-9)][_^]", shown), f"raw markup drawn: {text!r}"
+        surfaces = [exp.alt_text, exp.to_text(), *exp.panels["a"].facts, str(exp.summary()["deliver"]["caption"])]
+        surfaces += [f.sentence() for f in mm.facts(exp)["a"]]
+        for text in surfaces:
+            assert "$" not in text and not re.search(r"[A-Za-z0-9)][_^]", text), text
 
 
-_SLOW_CASES = [("science", "single", "mintfig"), ("acs", "single", "mintfig"), ("nature", "single", "obsidian")]
+_SLOW_CASES = [
+    ("science", "single", "mintfig"),
+    ("acs", "single", "mintfig"),
+    ("wiley", "single", "mintfig"),
+    ("nature", "single", "obsidian"),
+]
 
 
 @pytest.mark.slow
@@ -113,15 +127,3 @@ def test_bad_input_raises_explain_error(kind: str, label: str, kwargs: dict) -> 
     with pytest.raises(mint.ExplainError) as info:
         mm.matter_kinds()[kind](**kwargs)
     assert info.value.fix_hint.strip()
-
-
-@pytest.mark.parametrize("kind", KINDS)
-def test_no_raw_markup_in_figure_or_text_surfaces(kind: str) -> None:
-    exp = mint.explain(TAKEAWAY, _build(kind), target="nature", width="single")
-    for text in _drawn_texts(exp.fig):
-        shown = _shown(text)
-        assert not re.search(r"[A-Za-z0-9)][_^]", shown), f"raw markup drawn: {text!r}"
-    surfaces = [exp.alt_text, exp.to_text(), *exp.panels["a"].facts, str(exp.summary()["deliver"]["caption"])]
-    surfaces += [f.sentence() for f in mm.facts(exp)["a"]]
-    for text in surfaces:
-        assert "$" not in text and not re.search(r"[A-Za-z0-9)][_^]", text), text

@@ -751,6 +751,10 @@ def place_peak_tags(
         return placed, boxes, lifted
 
     placed, boxes, lifted = _place(False)
+    h_reach = max((b[3] for b in boxes), default=0.0)
     if lifted:
-        placed, boxes, _ = _place(True)
-    return placed, max((b[3] for b in boxes), default=0.0)
+        v_placed, v_boxes, _ = _place(True)
+        v_reach = max((b[3] for b in v_boxes), default=0.0)
+        if v_reach < h_reach:
+            placed, boxes, h_reach = v_placed, v_boxes, v_reach
+    return placed, h_reach

@@ -5,16 +5,12 @@ too, since the generic tests see these kinds only once ``mintmatter/__init__`` i
 
 from __future__ import annotations
 
-import json
 import math
-import re
 
 import mintfig as mint
 import pytest
-from mintfig.specs import JOURNALS
 
 from mintmatter import phase
-from mintmatter._core import facts as matter_facts
 from mintmatter.phase import phase_diagram, pourbaix
 
 KINDS = {"phase_diagram": phase_diagram, "pourbaix": pourbaix}
@@ -104,76 +100,3 @@ def test_bad_phase_input(kind: str, over: dict) -> None:
     with pytest.raises(mint.ExplainError) as info:
         builder(**{**builder.example(), **over})
     assert info.value.fix_hint.strip()
-
-
-# ---- C3 acceptance for these kinds --------------------------------------------------------
-
-
-def _rules(exp) -> set[str]:
-    return {str(i.get("rule")) for i in [*exp.issues, *exp.advisories]}
-
-
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_spec_round_trips_through_json(kind: str) -> None:
-    panel = KINDS[kind](**KINDS[kind].example())
-    again = mint.load(json.loads(json.dumps(mint.explain(TAKEAWAY, panel).to_spec())))
-    assert again.panels["a"].kind == f"matter.{kind}"
-    assert again.panels["a"].to_spec() == panel.to_spec()
-
-
-_TARGETS = [("nature", "single", None), ("nature", "double", None)]
-_SLOW_TARGETS = [("science", "single", None), ("acs", "single", None), ("aps", "single", None),
-                 ("wiley", "single", None), ("nature", "single", "obsidian")]  # fmt: skip
-
-
-def _ships(kind: str, journal: str, width: str, style: str | None) -> None:
-    kw = {"target": journal, "width": width} | ({"style": style} if style else {})
-    exp = mint.explain(TAKEAWAY, KINDS[kind](**KINDS[kind].example()), **kw)
-    assert abs(exp.width_mm - JOURNALS[journal].widths_mm[width]) < 0.1
-    assert exp.ship, exp.issues
-    assert not (_rules(exp) & LAYOUT_RULES), exp.issues
-
-
-@pytest.mark.parametrize(("journal", "width", "style"), _TARGETS)
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_ships_at_nature_widths(kind: str, journal: str, width: str, style: str | None) -> None:
-    _ships(kind, journal, width, style)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize(("journal", "width", "style"), _SLOW_TARGETS)
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_ships_at_the_other_targets(kind: str, journal: str, width: str, style: str | None) -> None:
-    _ships(kind, journal, width, style)
-
-
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_generic_bad_input(kind: str) -> None:
-    builder = KINDS[kind]
-    good = builder.example()
-    cases = [{**good, "not_an_argument": 1}]
-    for name in builder.positional:
-        cases += [{k: v for k, v in good.items() if k != name}, {**good, name: "not data"}, {**good, name: math.nan},
-                  {**good, name: []}]  # fmt: skip
-    for kwargs in cases:
-        with pytest.raises(mint.ExplainError) as info:
-            builder(**kwargs)
-        assert info.value.fix_hint.strip()
-
-
-_MATH = re.compile(r"(?<!\\)\$.*?(?<!\\)\$")
-
-
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_no_raw_markup_in_figure_or_text_surfaces(kind: str) -> None:
-    from matplotlib.text import Text
-
-    exp = mint.explain(TAKEAWAY, KINDS[kind](**KINDS[kind].example()), target="nature", width="single")
-    for t in exp.fig.findobj(Text):
-        if t.get_visible() and t.get_text().strip():
-            shown = _MATH.sub("", t.get_text()).replace(r"\$", "$")
-            assert not re.search(r"[A-Za-z0-9)][_^]", shown), f"raw markup drawn: {t.get_text()!r}"
-    surfaces = [exp.alt_text, exp.to_text(), *exp.panels["a"].facts, str(exp.summary()["deliver"]["caption"])]
-    surfaces += [f.sentence() for f in matter_facts(exp)["a"]]
-    for text in surfaces:
-        assert "$" not in text and not re.search(r"[A-Za-z0-9)][_^]", text), text

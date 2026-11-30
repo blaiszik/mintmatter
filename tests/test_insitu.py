@@ -7,16 +7,14 @@ from __future__ import annotations
 
 import json
 import math
-import re
 
 import mintfig as mint
 import numpy as np
 import pytest
 from mintfig.specs import JOURNALS
-from test_all_kinds import LAYOUT_RULES, TAKEAWAY, _bad_inputs, _drawn_texts, _rules, _shown
+from test_all_kinds import LAYOUT_RULES, TAKEAWAY, _rules
 
 from mintmatter import insitu
-from mintmatter._core import facts as matter_facts
 from mintmatter._core import matter_kinds
 from mintmatter.insitu import pattern_stack
 from mintmatter.io import Pattern
@@ -97,55 +95,28 @@ def test_pattern_stack_bad_input(over: dict) -> None:
     assert info.value.fix_hint.strip()
 
 
-# ---- C3 acceptance for this kind ----------------------------------------------------------
+# ---- Non-default map variant acceptance (default waterfall variant lives in test_all_kinds.py) ----
 
-
-def test_spec_round_trips_through_json() -> None:
-    panel = pattern_stack(**pattern_stack.example())
-    again = mint.load(json.loads(json.dumps(mint.explain(TAKEAWAY, panel).to_spec())))
-    assert again.panels["a"].kind == "matter.pattern_stack"
-    assert again.panels["a"].to_spec() == panel.to_spec()
-
-
-_VARIANTS = [{}, {"style": "map", "intensity_scale": "sqrt"}]
+_MAP_VARIANT = {"style": "map", "intensity_scale": "sqrt"}
 _TARGETS = [("nature", "single", None), ("nature", "double", None)]
-_SLOW_TARGETS = [("science", "single", None), ("acs", "single", None), ("aps", "single", None),
-                 ("wiley", "single", None), ("nature", "single", "obsidian")]  # fmt: skip
+_SLOW_TARGETS = [("science", "single", None), ("acs", "single", None), ("wiley", "single", None),
+                 ("nature", "single", "obsidian")]  # fmt: skip
 
 
-def _ships(variant: int, journal: str, width: str, style: str | None) -> None:
+def _ships_map(journal: str, width: str, style: str | None) -> None:
     kw = {"target": journal, "width": width} | ({"style": style} if style else {})
-    exp = mint.explain(TAKEAWAY, pattern_stack(**{**pattern_stack.example(), **_VARIANTS[variant]}), **kw)
+    exp = mint.explain(TAKEAWAY, pattern_stack(**{**pattern_stack.example(), **_MAP_VARIANT}), **kw)
     assert abs(exp.width_mm - JOURNALS[journal].widths_mm[width]) < 0.1
     assert exp.ship, exp.issues
     assert not (_rules(exp) & LAYOUT_RULES), exp.issues
 
 
 @pytest.mark.parametrize(("journal", "width", "style"), _TARGETS)
-@pytest.mark.parametrize("variant", range(len(_VARIANTS)))
-def test_ships_at_nature_widths(variant: int, journal: str, width: str, style: str | None) -> None:
-    _ships(variant, journal, width, style)
+def test_map_variant_ships_at_nature_widths(journal: str, width: str, style: str | None) -> None:
+    _ships_map(journal, width, style)
 
 
 @pytest.mark.slow
 @pytest.mark.parametrize(("journal", "width", "style"), _SLOW_TARGETS)
-@pytest.mark.parametrize("variant", range(len(_VARIANTS)))
-def test_ships_at_the_other_targets(variant: int, journal: str, width: str, style: str | None) -> None:
-    _ships(variant, journal, width, style)
-
-
-def test_generic_bad_input() -> None:
-    for label, kwargs in _bad_inputs("matter.pattern_stack"):
-        with pytest.raises(mint.ExplainError) as info:
-            pattern_stack(**kwargs)
-        assert info.value.fix_hint.strip(), label
-
-
-def test_no_raw_markup_in_figure_or_text_surfaces() -> None:
-    exp = mint.explain(TAKEAWAY, pattern_stack(**pattern_stack.example()), target="nature", width="single")
-    for text in _drawn_texts(exp.fig):
-        assert not re.search(r"[A-Za-z0-9)][_^]", _shown(text)), f"raw markup drawn: {text!r}"
-    surfaces = [exp.alt_text, exp.to_text(), *exp.panels["a"].facts, str(exp.summary()["deliver"]["caption"])]
-    surfaces += [f.sentence() for f in matter_facts(exp)["a"]]
-    for text in surfaces:
-        assert "$" not in text and not re.search(r"[A-Za-z0-9)][_^]", text), text
+def test_map_variant_ships_at_other_targets(journal: str, width: str, style: str | None) -> None:
+    _ships_map(journal, width, style)

@@ -102,6 +102,7 @@ exclude = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = ["--dist=loadscope"]
 markers = [
     "slow: exhaustive kind x journal x width sweeps",
 ]

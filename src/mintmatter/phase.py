@@ -462,7 +462,7 @@ def phase_diagram(
                 rid = grid.region(x, t)
                 pool = cand_all[cand_rid == rid]
                 pmm = place.mm(pool[:, 0], pool[:, 1]) if len(pool) else np.empty((0, 2))
-                score = np.array([_clearance(c, hw, hh, lines_mm) for c in pmm])
+                score = _clearances(pmm, hw, hh, lines_mm)
                 ok = score >= 1.0
                 if not ok.any():
                     # The field is too small for its name at this type size: leave it out, say so.
@@ -533,15 +533,54 @@ def phase_diagram(
     )
 
 
+def _segments(polylines: Sequence[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    """Stack all segment start/end points from ``polylines`` into two ``(N, 2)`` arrays."""
+    starts: list[np.ndarray] = []
+    ends: list[np.ndarray] = []
+    for poly in polylines:
+        arr = np.asarray(poly, dtype=float)
+        if len(arr) >= 2:
+            starts.append(arr[:-1])
+            ends.append(arr[1:])
+    if not starts:
+        empty = np.empty((0, 2), dtype=float)
+        return empty, empty
+    return np.vstack(starts), np.vstack(ends)
+
+
+def _clearances(centers: np.ndarray, half_w: float, half_h: float, polylines: Sequence[np.ndarray]) -> np.ndarray:
+    """Exact box clearance for each centre in ``centers`` (shape ``(M, 2)``) against ``polylines`` (mm).
+
+    Computes ``min_{s in [0, 1]} max(|ax + s*dx|, |ay + s*dy|)`` across all segments using the
+    6 closed-form breakpoints of the piecewise-linear convex objective (0, 1, x=0, y=0, x=y, x=-y).
+    """
+    pts = np.asarray(centers, dtype=float)
+    if len(pts) == 0:
+        return np.empty(0, dtype=float)
+    seg_a, seg_b = _segments(polylines)
+    if len(seg_a) == 0:
+        return np.full(len(pts), math.inf, dtype=float)
+    inv_w, inv_h = 1.0 / half_w, 1.0 / half_h
+    ax = (seg_a[None, :, 0] - pts[:, None, 0]) * inv_w
+    ay = (seg_a[None, :, 1] - pts[:, None, 1]) * inv_h
+    bx = (seg_b[None, :, 0] - pts[:, None, 0]) * inv_w
+    by = (seg_b[None, :, 1] - pts[:, None, 1]) * inv_h
+    dx = bx - ax
+    dy = by - ay
+    best = np.minimum(np.maximum(np.abs(ax), np.abs(ay)), np.maximum(np.abs(bx), np.abs(by)))
+    for num, den in ((-ax, dx), (-ay, dy), (ay - ax, dx - dy), (-(ax + ay), dx + dy)):
+        s = np.zeros_like(ax)
+        np.divide(num, den, out=s, where=den != 0.0)
+        np.clip(s, 0.0, 1.0, out=s)
+        val = np.maximum(np.abs(ax + s * dx), np.abs(ay + s * dy))
+        np.minimum(best, val, out=best)
+    return best.min(axis=1)
+
+
 def _clearance(c: np.ndarray, half_w: float, half_h: float, polylines: Sequence[np.ndarray]) -> float:
     """How clear a text box centred at ``c`` (mm) is of ``polylines`` (mm): the distance to the
     nearest segment in a frame where the box's half-size is 1 (>= 1: nothing crosses the box)."""
-    worst = math.inf
-    scale = np.array([half_w, half_h])
-    for poly in polylines:
-        for a, b in itertools.pairwise(poly):
-            worst = min(worst, _box_seg((a - c) / scale, (b - c) / scale))
-    return worst
+    return float(_clearances(np.asarray(c, dtype=float)[None, :], half_w, half_h, polylines)[0])
 
 
 def _frame_mm(ax: Axes) -> np.ndarray:
@@ -554,14 +593,15 @@ def _box_seg(a: np.ndarray, b: np.ndarray) -> float:
     """The smallest max(|x|, |y|) along segment a–b: below 1 the segment enters the unit box.
 
     (A Euclidean distance would let a diagonal line clip a label's corner.)"""
-    def f(s: float) -> float:
-        return max(abs(float(a[0] + s * (b[0] - a[0]))), abs(float(a[1] + s * (b[1] - a[1]))))
-
-    lo, hi = 0.0, 1.0
-    for _ in range(40):  # f is convex along the segment
-        m1, m2 = lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0
-        lo, hi = (lo, m2) if f(m1) <= f(m2) else (m1, hi)
-    return min(f(0.0), f(1.0), f(0.5 * (lo + hi)))
+    ax, ay = float(a[0]), float(a[1])
+    bx, by = float(b[0]), float(b[1])
+    dx, dy = bx - ax, by - ay
+    best = min(max(abs(ax), abs(ay)), max(abs(bx), abs(by)))
+    for num, den in ((-ax, dx), (-ay, dy), (ay - ax, dx - dy), (-(ax + ay), dx + dy)):
+        if den != 0.0:
+            s = min(max(num / den, 0.0), 1.0)
+            best = min(best, max(abs(ax + s * dx), abs(ay + s * dy)))
+    return best
 
 
 def _point_seg(a: np.ndarray, b: np.ndarray) -> float:
@@ -781,7 +821,7 @@ def pourbaix(
                 text = m.chem(k)
                 hw = m.text_mm(text, size, "bold") / 2 + 0.4
                 hh = size * PT_TO_MM * 0.7 + 0.2
-                scores = np.array([_clearance(c, hw, hh, [*lines_mm, *taken]) for c in pix])
+                scores = _clearances(pix, hw, hh, [*lines_mm, *taken])
                 if len(scores) and scores.max() >= 1.0:
                     j = int(np.argmax(scores))
                     ax.text(float(cand[j][0]), float(cand[j][1]), text, ha="center", va="center", fontsize=size,

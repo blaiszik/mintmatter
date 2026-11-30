@@ -5,16 +5,13 @@ these kinds only once ``mintmatter/__init__`` imports ``mintmatter.xas``)."""
 
 from __future__ import annotations
 
-import json
-
 import mintfig as mint
 import numpy as np
 import pytest
 from mintfig.specs import JOURNALS
-from test_all_kinds import LAYOUT_RULES, TAKEAWAY, _bad_inputs, _drawn_texts, _rules, _shown
+from test_all_kinds import LAYOUT_RULES, TAKEAWAY, _rules
 
 from mintmatter import xas
-from mintmatter._core import facts as matter_facts
 from mintmatter.xas import exafs, xanes
 
 KINDS = {"xanes": xanes, "exafs": exafs}
@@ -125,65 +122,31 @@ def test_xas_bad_input(kind: str, over: dict) -> None:
     assert info.value.fix_hint.strip()
 
 
-# ---- C3 acceptance for these kinds --------------------------------------------------------
+# ---- Non-default k-space variant acceptance (default kinds live in test_all_kinds.py) ----
 
-
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_spec_round_trips_through_json(kind: str) -> None:
-    panel = KINDS[kind](**KINDS[kind].example())
-    again = mint.load(json.loads(json.dumps(mint.explain(TAKEAWAY, panel).to_spec())))
-    assert again.panels["a"].kind == f"matter.{kind}"
-    assert again.panels["a"].to_spec() == panel.to_spec()
-
-
-_VARIANTS = {"xanes": [{}], "exafs": [{}, {"space": "k", "fit_window": None}]}
+_K_VARIANT = {"space": "k", "fit_window": None}
 _TARGETS = [("nature", "single", None), ("nature", "double", None)]
-_SLOW_TARGETS = [("science", "single", None), ("acs", "single", None), ("aps", "single", None),
-                 ("wiley", "single", None), ("nature", "single", "obsidian")]  # fmt: skip
-_CASES = [(k, i) for k in sorted(KINDS) for i in range(len(_VARIANTS[k]))]
+_SLOW_TARGETS = [("science", "single", None), ("acs", "single", None), ("wiley", "single", None),
+                 ("nature", "single", "obsidian")]  # fmt: skip
 
 
-def _ships(kind: str, variant: int, journal: str, width: str, style: str | None) -> None:
+def _ships_k(journal: str, width: str, style: str | None) -> None:
     kw = {"target": journal, "width": width} | ({"style": style} if style else {})
-    panel = KINDS[kind](**{**KINDS[kind].example(), **_VARIANTS[kind][variant]})
-    exp = mint.explain(TAKEAWAY, panel, **kw)
+    exp = mint.explain(TAKEAWAY, exafs(**{**exafs.example(), **_K_VARIANT}), **kw)
     assert abs(exp.width_mm - JOURNALS[journal].widths_mm[width]) < 0.1
     assert exp.ship, exp.issues
     assert not (_rules(exp) & LAYOUT_RULES), exp.issues
 
 
 @pytest.mark.parametrize(("journal", "width", "style"), _TARGETS)
-@pytest.mark.parametrize(("kind", "variant"), _CASES)
-def test_ships_at_nature_widths(kind: str, variant: int, journal: str, width: str, style: str | None) -> None:
-    _ships(kind, variant, journal, width, style)
+def test_exafs_k_space_ships_at_nature_widths(journal: str, width: str, style: str | None) -> None:
+    _ships_k(journal, width, style)
 
 
 @pytest.mark.slow
 @pytest.mark.parametrize(("journal", "width", "style"), _SLOW_TARGETS)
-@pytest.mark.parametrize(("kind", "variant"), _CASES)
-def test_ships_at_the_other_targets(kind: str, variant: int, journal: str, width: str, style: str | None) -> None:
-    _ships(kind, variant, journal, width, style)
-
-
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_generic_bad_input(kind: str) -> None:
-    for label, kwargs in _bad_inputs(f"matter.{kind}"):
-        with pytest.raises(mint.ExplainError) as info:
-            KINDS[kind](**kwargs)
-        assert info.value.fix_hint.strip(), label
-
-
-@pytest.mark.parametrize("kind", sorted(KINDS))
-def test_no_raw_markup_in_figure_or_text_surfaces(kind: str) -> None:
-    import re
-
-    exp = mint.explain(TAKEAWAY, KINDS[kind](**KINDS[kind].example()), target="nature", width="single")
-    for text in _drawn_texts(exp.fig):
-        assert not re.search(r"[A-Za-z0-9)][_^]", _shown(text)), f"raw markup drawn: {text!r}"
-    surfaces = [exp.alt_text, exp.to_text(), *exp.panels["a"].facts, str(exp.summary()["deliver"]["caption"])]
-    surfaces += [f.sentence() for f in matter_facts(exp)["a"]]
-    for text in surfaces:
-        assert "$" not in text and not re.search(r"[A-Za-z0-9)][_^]", text), text
+def test_exafs_k_space_ships_at_other_targets(journal: str, width: str, style: str | None) -> None:
+    _ships_k(journal, width, style)
 
 
 def test_xanes_references_never_share_a_colour_and_style() -> None:

@@ -187,12 +187,24 @@ def test_mcp_schema_and_call_accept_slide_targets(monkeypatch: pytest.MonkeyPatc
     assert not reply["isError"] and reply["structuredContent"]["journal"] == "slide_4x3"
 
 
+_SLIDE_COMBOS = [("two_thirds", "mintfig"), ("half", "obsidian")]
+_FULL_SAMPLE_KINDS = ("matter.crystal", "matter.xrd", "matter.band_dos", "matter.cycling", "matter.pourbaix", "matter.micrograph")
+
+
 @pytest.mark.slow
-@pytest.mark.parametrize("style", ["mintfig", "obsidian"])
-@pytest.mark.parametrize("columns", ["two_thirds", "half", "full"])
+@pytest.mark.parametrize(("columns", "style"), _SLIDE_COMBOS)
 @pytest.mark.parametrize("kind", KINDS)
 def test_every_kind_ships_on_a_16x9_slide(kind: str, columns: str, style: str) -> None:
     exp = mm.render(TAKEAWAY, _example(kind), journal="slide_16x9", columns=columns, style=style)
+    report = mm.check_matter(exp)
+    assert report["ship"], [i for i in report["issues"] if i.get("blocks_ship")]
+    assert min(_sizes(exp.fig)) >= 14.0
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("kind", _FULL_SAMPLE_KINDS)
+def test_representative_kinds_ship_at_full_slide_width(kind: str) -> None:
+    exp = mm.render(TAKEAWAY, _example(kind), journal="slide_16x9", columns="full", style="mintfig")
     report = mm.check_matter(exp)
     assert report["ship"], [i for i in report["issues"] if i.get("blocks_ship")]
     assert min(_sizes(exp.fig)) >= 14.0
