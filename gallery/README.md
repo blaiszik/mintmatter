@@ -6,19 +6,181 @@ audited with `mm.check_matter` (`ship: True` in every mode listed). All data are
 (seeded, from stated parameters) unless a plate names a published structure; each plate's
 source line says which. Run the commands from the repository root.
 
-## Before and after: the prototype showcase, rebuilt
+| Jump to | What's shown | Featured inline |
+| :--- | :--- | :--- |
+| [One spec, three surfaces](#one-spec-three-surfaces) | Manuscript, explain chat, and 16:9 dark slide from one saved JSON spec | Plate A |
+| [Explain mode](#explain-mode) | Headline, panel headers, and source line across journal and chat widths | Plates 01, D, H, 08 |
+| [Manuscript mode](#manuscript-mode) | White ground, publisher tag styles (`a`, `(a)`, `A`), and cross-journal width scaling | Plates E, G, F, 09 |
+| [Slides and dark talks](#slides-and-dark-talks) | 16:9 / 4:3 region layout, 18 pt typography, and `obsidian` presentation slides | Slide targets, Plates A, 07, 13 |
+| [Reviewer sheet and prototype rebuilds](#reviewer-sheet-and-prototype-rebuilds) | Automated `mm.review` / `mm.fix` annotations and the 17 rebuilt prototype plates | Plate C, Before & after |
+| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–H & 01–17 |
 
-The prototype's 17 plates (`prototypes/mintmatter/output/`, frozen) were all 240 mm wide
-while their headers printed a journal width ("183 MM", "178 MM" ...), their headline numbers
-were typed, and several panels were wrong. The rebuilds are true at the width they name.
+---
+
+## One spec, three surfaces
+
+One saved JSON spec retargeted by `mm.edit` — without resending the data — into a Nature single-column manuscript figure (`89.0 × 87.4 mm`), a chat explain figure (`140.0 × 100.1 mm`), and a 16:9 `two_thirds` `obsidian` slide (`204.3 × 100.2 mm`):
+
+![Plate A: one saved spec rendered as a Nature manuscript, a chat explain figure, and a 16:9 obsidian slide](output/plate_a_sheet.png)
+
+Standalone renders: [manuscript](output/plate_a_manuscript.png) · [explain](output/plate_a_explain.png) · [slide](output/plate_a_slide.png) · script: [`plate_a_three_surfaces.py`](plate_a_three_surfaces.py)
+
+---
+
+## Explain mode
+
+`mode="explain"` (the default) places the checked takeaway in the headline, keeps panel headers and source lines inside the image, and renders at either a journal's column width or a screen width (`width="chat"`).
+
+### Halide perovskite characterisation — Nature double (183.0 × 155.9 mm)
+
+3D crystal octahedra, `[001]` lattice image with FFT caliper, model band structure with projected DOS, and Cu Kα1 powder diffraction in one figure; direct gap and Rwp are computed from the data.
+See also: [manuscript twin](output/showcase/01_nature_perovskite_manuscript.png) · [`showcase/p01_perovskite.py`](showcase/p01_perovskite.py)
+
+![Plate 01: halide perovskite structure, lattice image, bands with pDOS, and XRD in explain mode](output/showcase/01_nature_perovskite.png)
+
+### MLIP benchmark — Nature double (183.0 × 153.0 mm)
+
+25k energy and 240k force parity density plots, learning curves, periodic-table force MAE, and DFT vs. MLIP phonon dispersion; every stated number is a computed fact.
+See also: [manuscript twin](output/plate_d_manuscript.png) · [`plate_d_mlip_benchmark.py`](plate_d_mlip_benchmark.py)
+
+![Plate D: MLIP benchmark in Nature double-column explain mode](output/plate_d_explain.png)
+
+### Autonomous-lab round report — Chat width (140.0 × 129.0 mm)
+
+Ternary composition search and binary convex hull formatted for an agent chat update, with every claim checked against the sampled measurements.
+See also: [Wiley manuscript twin](output/plate_h_campaign_manuscript.png) · [`plate_h_campaign.py`](plate_h_campaign.py)
+
+![Plate H: autonomous-lab round report in chat explain mode](output/plate_h_campaign.png)
+
+### Elemental bulk modulus — RSC double (171.0 × 110.0 mm)
+
+Periodic-table heat map across 72 elements with computed extremes highlighted.
+See also: [manuscript twin](output/showcase/08_rsc_periodic_table_manuscript.png) · [`showcase/p08_periodic.py`](showcase/p08_periodic.py)
+
+![Plate 08: periodic-table heat map of elemental bulk modulus in RSC explain mode](output/showcase/08_rsc_periodic_table.png)
+
+More explain-mode plates — including [Plate B (CIF + XRD profile fit)](output/plate_b_explain.png), [ACS catalysis](output/showcase/02_acs_catalysis.png), [XPS + MLIP](output/showcase/04_science_xps_mlip.png), [MOF-5 isotherm](output/showcase/10_nature_mof5.png), [operando map](output/showcase/14_nature_operando.png), [twisted moiré](output/showcase/15_science_moire.png), and [Ashby/Pareto](output/showcase/16_wiley_ashby_pareto.png) — are linked in the [Full plate index](#full-plate-index).
+
+---
+
+## Manuscript mode
+
+`mode="manuscript"` sets a pure white ground, removes the headline and source line onto the drafted caption (`ms.caption`), and enforces each publisher's exact column width, minimum body font, and panel tag convention (`a` for Nature, `(a)` for ACS/APS, `A` for Science).
+
+### Battery cell lifecycle — Nature Energy double (183.0 × 118.0 mm, `a–e` tags)
+
+Galvanostatic charge/discharge, `dQ/dV`, cycling retention with Coulombic efficiency, rate capability, and EIS Nyquist derived from one BioLogic cell model.
+See also: [explain twin](output/plate_e_explain.png) · [`plate_e_battery_life.py`](plate_e_battery_life.py)
+
+![Plate E: five-panel battery cell lifecycle in Nature Energy manuscript mode](output/plate_e_manuscript.png)
+
+### Operando FeN₄ catalysis — ACS / JACS double (177.8 × 125.0 mm, `(a)–(d)` tags)
+
+Fe K-edge XANES, EXAFS R-space fit, 3D active site, and ORR free-energy profile from one FeN₄ model, formatted to ACS typography and parenthesized tags.
+See also: [explain twin](output/plate_g_operando.png) · [`plate_g_operando.py`](plate_g_operando.py)
+
+![Plate G: operando FeN4 catalysis in ACS manuscript mode](output/plate_g_operando_manuscript.png)
+
+### STEM microscopy and EDS — Science double (121.0 × 121.7 mm, `A–D` tags)
+
+Calibrated STEM lattice image with FFT inset, RGB EDS elemental map, interface line profile, and particle edge-length distribution, formatted with Science's uppercase tags.
+See also: [explain twin](output/plate_f_microscopy.png) · [`plate_f_microscopy.py`](plate_f_microscopy.py)
+
+![Plate F: STEM microscopy, EDS map, line profile, and particle distribution in Science manuscript mode](output/plate_f_microscopy_manuscript.png)
+
+### One pair of panels across four journals — Nature, ACS, Science, APS
+
+The exact same XPS and XRD panels built at 183.0 mm (Nature, 6.5 pt), 177.8 mm (ACS, 7 pt), 184.0 mm (Science, 7 pt), and 179.3 mm (APS, 9 pt), drawn to one scale.
+See also: [explain sheet](output/showcase/09_journal_transform.png) · [`showcase/p09_journals.py`](showcase/p09_journals.py)
+
+![Plate 09: one pair of panels in manuscript mode across Nature, ACS, Science, and APS at true relative widths](output/showcase/09_journal_transform_manuscript.png)
+
+---
+
+## Slides and dark talks
+
+`journal="slide_16x9"` and `"slide_4x3"` target real presentation regions (`two_thirds`, `half`, `third`, `full`) with 18 pt body / 16 pt tick typography and heavier strokes; `style="obsidian"` builds dark talk slides.
+
+### 16:9 and 4:3 slide regions to scale
+
+Real figures placed on mock 16:9 and 4:3 slides drawn to one scale (outline, title band with the takeaway as slide title, margins): `two_thirds` beside text, `half` beside text, two `half` figures, `third` beside `two_thirds`, a 4:3 `two_thirds`, and `full`. The same CV panel at Nature single-column size sits below at the same scale to show the heavier type and strokes.
+
+![Slide targets: figures in each region of 16:9 and 4:3 slides](output/slide_targets.png)
+
+```
+.venv/bin/python gallery/slide_targets.py
+```
+
+### Layered LiCoO₂ and operando XRD — 16:9 `two_thirds`, `obsidian` (204.3 × 100.2 mm)
+
+Title-less slide figure (`mode="manuscript"`, `style="obsidian"`) retargeted directly from Plate A's JSON spec for a widescreen slide with its own title band.
+Script: [`plate_a_three_surfaces.py`](plate_a_three_surfaces.py)
+
+![Plate A slide: LiCoO2 structure and operando XRD contour on a dark 16:9 slide](output/plate_a_slide.png)
+
+### Halide perovskite octahedra and bands — Dark slide (`obsidian`, 240.0 × 109.9 mm)
+
+Plate 01's 3D PbI₆ octahedra and direct 1.73 eV band structure with pDOS adapted for a dark talk slide.
+Script: [`showcase/p07_dark_slide.py`](showcase/p07_dark_slide.py)
+
+![Plate 07: halide perovskite 3D structure and band structure on an obsidian slide](output/showcase/07_obsidian_slide.png)
+
+### Three 3D structures — Dark slide (`obsidian`, 240.0 × 115.0 mm)
+
+MOF-5 cage with pore sphere, `[Ru(bpy)₃]²⁺` coordination complex, and `C₆₀` fullerene on a dark slide.
+Script: [`showcase/p13_dark_triptych.py`](showcase/p13_dark_triptych.py)
+
+![Plate 13: three 3D molecular and framework structures on an obsidian slide](output/showcase/13_obsidian_triptych.png)
+
+---
+
+## Reviewer sheet and prototype rebuilds
+
+### Domain audit and repair — `mm.review` and `mm.fix` (Science full, 183.9 × 205.1 mm)
+
+Domain audit findings pinned directly onto a typical submitted Matplotlib figure, alongside the automatically repaired copy (`mm.fix` repairs presentation defects without touching the data).
+Script: [`plate_c_reviewer.py`](plate_c_reviewer.py)
+
+![Plate C: reviewer sheet showing findings pinned to a submitted figure before and after mm.fix](output/plate_c_reviewer.png)
+
+### Before and after: the 17 prototype plates, rebuilt
+
+The prototype's 17 plates (`prototypes/mintmatter/output/`, frozen) were all 240 mm wide while their headers printed a journal width ("183 MM", "178 MM" ...), their headline numbers were typed, and several panels were wrong. The rebuilds are true at the width they name.
+
+<details>
+<summary>View the full 17-plate before/after contact sheet (<code>output/showcase/before_after.png</code>)</summary>
 
 ![The 17 prototype plates beside their rebuilds, at true relative size](output/showcase/before_after.png)
+
+</details>
 
 ```
 .venv/bin/python gallery/showcase.py              # all plates and both sheets (~30 s)
 .venv/bin/python gallery/showcase.py --plate 01   # one plate (03 builds 03a and 03b)
 .venv/bin/python gallery/showcase.py --sheets     # redraw before_after.png only
 ```
+
+---
+
+## Full plate index
+
+### The eight library plates (A–H)
+
+Each is its own script and writes into `output/`. Widths are the journal's column preset;
+heights are those of the current files.
+
+| Plate | Image | Journal, columns | Size (mm) | What it demonstrates | Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| A | [sheet](output/plate_a_sheet.png), [manuscript](output/plate_a_manuscript.png), [explain](output/plate_a_explain.png), [slide](output/plate_a_slide.png) | Nature single; screen chat; `slide_16x9` `two_thirds`, `obsidian` | 89.0 × 87.4; 140.0 × 100.1; 204.3 × 100.2 | One saved spec retargeted by `mm.edit` to a chat reply and a slide figure (drawn in a mock slide with its title band and a text block), no data resent | `.venv/bin/python gallery/plate_a_three_surfaces.py` |
+| B | [explain](output/plate_b_explain.png), [manuscript](output/plate_b_manuscript.png) | Nature, double | 183.0 × 142.6; 183.0 × 116.5 | File to figure: a CIF and a pattern, every number derived from the two files | `.venv/bin/python gallery/plate_b_file_to_figure.py` |
+| C | [reviewer sheet](output/plate_c_reviewer.png) | Science, full | 183.9 × 205.1 | `mm.review` and `mm.fix` on a typical submitted figure | `.venv/bin/python gallery/plate_c_reviewer.py` |
+| D | [explain](output/plate_d_explain.png), [manuscript](output/plate_d_manuscript.png) | Nature, double | 183.0 × 153.0; 183.0 × 121.1 | An MLIP benchmark whose every stated number is a computed fact | `.venv/bin/python gallery/plate_d_mlip_benchmark.py` |
+| E | [explain](output/plate_e_explain.png), [manuscript](output/plate_e_manuscript.png) | Nature (Energy), double | 183.0 × 157.7; 183.0 × 118.0 | One battery cell model, five panels that agree, read from a BioLogic file | `.venv/bin/python gallery/plate_e_battery_life.py` |
+| F | [explain](output/plate_f_microscopy.png), [manuscript](output/plate_f_microscopy_manuscript.png) | Science, double | 121.0 × 170.1; 121.0 × 121.7 | Microscopy calibrated from the TIFF, d-spacing checked against the CIF | `.venv/bin/python gallery/plate_f_microscopy.py` |
+| G | [explain](output/plate_g_operando.png), [manuscript](output/plate_g_operando_manuscript.png) | ACS, double | 177.8 × 164.0; 177.8 × 125.0 | One FeN₄ site, four operando techniques that agree | `.venv/bin/python gallery/plate_g_operando.py` |
+| H | [chat](output/plate_h_campaign.png), [manuscript](output/plate_h_campaign_manuscript.png) | Wiley, double (chat width for the round report) | 140.0 × 129.0; 178.0 × 168.7 | The round report an autonomous-lab agent sends, its claims checked | `.venv/bin/python gallery/plate_h_campaign.py` |
+
+### The 17 rebuilt showcase plates (01–17)
 
 The plates are modules of `showcase/` (one per plate, `showcase/pNN_*.py`; each module's
 docstring lists what it corrected). Each writes `output/showcase/NN_<name>.png` (explain
@@ -51,38 +213,7 @@ from its PNG.
 Plate 09's four figures are also written singly (`09_journal_transform_<journal>.png` and
 `_manuscript.png`), with `09_journal_transform.json`.
 
-![Plate 09: one pair of panels for Nature, ACS, Science and APS at their real widths](output/showcase/09_journal_transform.png)
-
-## The eight library plates
-
-Each is its own script and writes into `output/`. Widths are the journal's column preset;
-heights are those of the current files.
-
-| Plate | Image | Journal, columns | Size (mm) | What it demonstrates | Command |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| A | [sheet](output/plate_a_sheet.png) | Nature single; screen chat; `slide_16x9` `two_thirds`, `obsidian` | 89.0 × 87.4; 140.0 × 100.1; 204.3 × 100.2 | One saved spec retargeted by `mm.edit` to a chat reply and a slide figure (drawn in a mock slide with its title band and a text block), no data resent | `.venv/bin/python gallery/plate_a_three_surfaces.py` |
-| B | [explain](output/plate_b_explain.png), [manuscript](output/plate_b_manuscript.png) | Nature, double | 183.0 × 142.6; 183.0 × 116.5 | File to figure: a CIF and a pattern, every number derived from the two files | `.venv/bin/python gallery/plate_b_file_to_figure.py` |
-| C | [reviewer sheet](output/plate_c_reviewer.png) | Science, full | 183.9 × 205.1 | `mm.review` and `mm.fix` on a typical submitted figure | `.venv/bin/python gallery/plate_c_reviewer.py` |
-| D | [explain](output/plate_d_explain.png), [manuscript](output/plate_d_manuscript.png) | Nature, double | 183.0 × 153.0; 183.0 × 121.1 | An MLIP benchmark whose every stated number is a computed fact | `.venv/bin/python gallery/plate_d_mlip_benchmark.py` |
-| E | [explain](output/plate_e_explain.png), [manuscript](output/plate_e_manuscript.png) | Nature (Energy), double | 183.0 × 157.7; 183.0 × 118.0 | One battery cell model, five panels that agree, read from a BioLogic file | `.venv/bin/python gallery/plate_e_battery_life.py` |
-| F | [explain](output/plate_f_microscopy.png), [manuscript](output/plate_f_microscopy_manuscript.png) | Science, double | 121.0 × 170.1; 121.0 × 121.7 | Microscopy calibrated from the TIFF, d-spacing checked against the CIF | `.venv/bin/python gallery/plate_f_microscopy.py` |
-| G | [explain](output/plate_g_operando.png), [manuscript](output/plate_g_operando_manuscript.png) | ACS, double | 177.8 × 164.0; 177.8 × 125.0 | One FeN₄ site, four operando techniques that agree | `.venv/bin/python gallery/plate_g_operando.py` |
-| H | [chat](output/plate_h_campaign.png), [manuscript](output/plate_h_campaign_manuscript.png) | Wiley, double (chat width for the round report) | 140.0 × 129.0; 178.0 × 168.7 | The round report an autonomous-lab agent sends, its claims checked | `.venv/bin/python gallery/plate_h_campaign.py` |
-
-## Slide targets
-
-`output/slide_targets.png` places real figures on mock 16:9 and 4:3 slides drawn to one scale
-(outline, title band with the takeaway as the slide title, margins): a `two_thirds` figure
-beside text, a `half` figure beside text, two `half` figures, a `third` beside a `two_thirds`,
-a 4:3 `two_thirds`, and last `full`, the exception. Each placement is labelled with the size
-measured from its figure, in mm and 1x pixels, and whether it ships. The same CV panel at
-Nature single-column size sits below at the same scale, to show the heavier type and strokes.
-
-![Slide targets: figures in each region of 16:9 and 4:3 slides](output/slide_targets.png)
-
-```
-.venv/bin/python gallery/slide_targets.py
-```
+---
 
 ## Tests
 
