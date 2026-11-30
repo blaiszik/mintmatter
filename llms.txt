@@ -1,0 +1,38 @@
+# mintmatter
+
+> Journal-grade materials and chemistry figures for agents and scientists, built on mintfig. An agent holding a CIF, a diffraction pattern, a spectrum or a cycling file can find out what it contains (`mm.inspect`), build a checked figure that carries facts computed from the data (`mm.figure`), show it, and edit it later ("view down [001]", "retarget to JACS single column") without resending data or writing Matplotlib (`mm.edit`). It also reviews figures made elsewhere (`mm.check_matter`, `mm.review`, `mm.fix`).
+
+## Escalation Ladder
+
+- **1–3 numbers or routine coding tasks** → reply in prose. Do not plot.
+- **General charts (benchmarks, ablations, business metrics) or Matplotlib audits** → use `mintfig`.
+- **Materials or chemistry data (structures, XRD/Rietveld and in-situ series, spectra, XPS, XAS, CV/LSV/Tafel/EIS, battery cycling, micrographs and EDS maps, convex hulls and phase diagrams, catalysis energetics, MD and phonons, model-vs-reference parity and learning curves) or journal figures of them** → use `mintmatter` (39 panel kinds, `mintmatter kinds`).
+
+## Install & Agent Wiring
+
+- Python library + CLI: `pip install mintmatter` (`"mintmatter[io]"` adds the pymatgen/ASE/RDKit converters). Readers built in: CIF (symmetry applied), POSCAR/CONTCAR, XYZ/extXYZ, `.xy`/`.xye`/CSV patterns, JCAMP-DX, BioLogic `.mpt`, Gamry `.DTA`, TIFF with calibration.
+- CLI: `mintmatter inspect FILE`, `mintmatter plot FILES --journal nature --columns double --takeaway "..." --out fig.png [--mode manuscript] [--bundle out/]`, `mintmatter edit fig.png --set 'a.zone_axis=[0,0,1]' --journal jacs --columns single --out fig2.png`, `mintmatter check fig.png|fig.json|plot.py [--review review.png [--fixed]]`, `mintmatter schema [kind]`, `mintmatter kinds`. Every command takes `--json`. Exit `0` ship, `1` fix, `2` error. Colour only on a terminal.
+- MCP: installing mintmatter adds four tools to `mintfig mcp` (entry-point group `mintfig.mcp`); no separate server.
+
+## MCP Tools (4)
+
+- `matter_inspect` — Reads a data file and returns the dataset type, citable facts computed from it, the suggested panel kind and a ready panel spec (`path`). Renders and writes nothing.
+- `matter_figure` — Reads the data files you name and builds a checked figure (`files` and/or `panels`, optional `takeaway`, `journal`, `columns`, `mode`, `style`, `out`, `bundle`, `strict_claims`). Returns `ship`, `issues` with `fix_hint`, facts per panel, alt text, caption, the full `spec`, the PNG and the `ui://mintfig/figure` viewer.
+- `matter_check` — Rebuilds and audits a saved figure (`.json` spec or a `.png` it wrote); `review` (.png/.pdf) also writes the reviewer sheet and `review_fixed` makes it a before/after with `mm.fix` applied to a copy. For a `.py` script or `.ipynb` notebook it executes the file's code in a subprocess with a timeout and closed stdin, with your user's permissions; not a sandbox (`path`, optional `claim`, `python`; no `review`).
+- `matter_edit` — Re-renders a figure from its spec with changes (`figure` spec or path; `panels` argument patches such as `{"a": {"zone_axis": [0, 0, 1]}}`, `journal`, `columns`, `mode`, `style`, `takeaway`, `drop`, `out`).
+
+## Core Documentation
+
+- [README](README.md): what it is for, a file-to-figure example with its real output, the agent loop, the audit and reviewer sheet, journals, kinds by question, limits.
+- [Agent Skill (`SKILL.md`)](skills/mintmatter/SKILL.md): the inspect → figure → check → edit loop, a panel picker keyed by the question for all 39 kinds, trust rules, journals and modes, review and fix (under 12 kB).
+- [Contracts](CONTRACTS.md): panel kinds, facts and `Panel.quantities`, the core hooks, the JSON codec, readers, the audit's `where` field and the agent surface.
+- [matter-bench report](evals/matter_bench/REPORT.md): rule recall and claim-catch rates on a synthetic corpus.
+
+## Non-Negotiable Quality Rules
+
+1. **Never type a number the panel can compute:** quote `facts` from `inspect` or the figure result.
+2. **Takeaway numbers must match the facts:** claims are strict by default, so a contradicted number (`claim_number_mismatch`) blocks ship and names the true value.
+3. **"Unverified" is not "passed":** a number the audit cannot bind (`claim_number_unverified`) must be checked by hand against `facts` before it is reported.
+4. **Respect the ship gate:** deliver only `ship: true`; fix `blocks_ship` issues first with their `fix_hint`.
+5. **Say what the file does not state** (wavelength, pixel size, reference electrode, scan rate) instead of inventing it; mintmatter never assumes them.
+6. **Journals:** `nature`, `science`, `acs` (`jacs`), `wiley` (`adv_mater`), `rsc`, `aps` (`prb`), at exact column widths; `mode="manuscript"` keeps panel tags only and moves the takeaway into the caption. Slides: `journal="slide_16x9"` / `"slide_4x3"` with `columns="two_thirds"` (default), `half`, `third` or `full`.

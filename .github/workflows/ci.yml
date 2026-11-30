@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --extra dev --python 3.12
+      - run: uv run ruff check src tests
+
+  test:
+    name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+            full-suite: false
+          - os: ubuntu-latest
+            python-version: "3.12"
+            full-suite: true
+          - os: ubuntu-latest
+            python-version: "3.13"
+            full-suite: false
+          - os: macos-latest
+            python-version: "3.13"
+            full-suite: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install ${{ matrix.python-version }}
+      - run: uv sync --extra dev --python ${{ matrix.python-version }}
+      - name: Run pytest (full suite on main Py3.12, fast suite otherwise)
+        env:
+          MPLCONFIGDIR: ${{ runner.temp }}/mpl-mintmatter
+          PYTHONHASHSEED: "0"
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ matrix.full-suite }}" = "true" ]; then
+            uv run pytest -n auto -q
+          else
+            uv run pytest -n auto -m "not slow" -q
+          fi
+
+  package:
+    name: Build & wheel smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Check sdist size and contents
+        run: |
+          python3 -c '
+          import glob, os, tarfile
+          sdists = glob.glob("dist/*.tar.gz")
+          assert len(sdists) == 1, f"Expected 1 sdist, found {sdists}"
+          sdist = sdists[0]
+          size = os.path.getsize(sdist)
+          print(f"sdist: {sdist} ({size:,} bytes)")
+          assert size < 2_000_000, f"sdist too large: {size:,} bytes (limit 2,000,000)"
+          with tarfile.open(sdist, "r:gz") as tf:
+              leaks = [m.name for m in tf.getmembers() if "gallery/output" in m.name]
+          assert not leaks, f"sdist leaked gallery/output files: {leaks[:5]}"
+          '
+      - name: Clean wheel install smoke test
+        env:
+          MPLCONFIGDIR: ${{ runner.temp }}/mpl-mintmatter
+        run: |
+          uv venv "${{ runner.temp }}/smoke-venv" --python 3.12
+          uv pip install --python "${{ runner.temp }}/smoke-venv/bin/python" dist/*.whl
+          "${{ runner.temp }}/smoke-venv/bin/mintmatter" --help > /dev/null
+          "${{ runner.temp }}/smoke-venv/bin/mintmatter" --version | grep -q "mintmatter"
+          "${{ runner.temp }}/smoke-venv/bin/mintmatter" kinds --json | grep -q "matter.xrd"
+          "${{ runner.temp }}/smoke-venv/bin/python" -c '
+          import mintmatter as mm
+          from mintfig.mcp_server import MCPServer
+          res = mm.figure(
+              files=["tests/fixtures/NaCl.cif", "tests/fixtures/NaCl_CuKa.xy"],
+              takeaway="Rock-salt NaCl (a = 5.64 Å) has its strongest reflection at 2θ = 31.72°",
+              journal="nature",
+              columns="double",
+          )
+          assert res["ship"] is True
+          tools = {t["name"] for t in MCPServer()._tools}
+          assert {"matter_inspect", "matter_figure", "matter_check", "matter_edit"} <= tools
+          '

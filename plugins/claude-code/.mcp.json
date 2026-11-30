@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mintmatter": {
+      "command": "uvx",
+      "args": ["--from", "mintmatter", "mintfig", "mcp"]
+    }
+  }
+}

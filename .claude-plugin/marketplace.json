@@ -1,0 +1,31 @@
+{
+  "name": "mintmatter",
+  "owner": {
+    "name": "Ben Blaiszik"
+  },
+  "metadata": {
+    "description": "Journal-grade materials and chemistry figures for coding agents and scientists, built on mintfig: 39 data-carrying panel kinds, computed facts, a 45-rule domain audit, and exact-millimetre plates.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "mintmatter",
+      "source": "./plugins/claude-code",
+      "description": "Journal-grade materials and chemistry figures for coding agents and scientists, built on mintfig: 39 data-carrying panel kinds, computed facts, a 45-rule domain audit, and exact-millimetre plates.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Ben Blaiszik"
+      },
+      "license": "MIT",
+      "repository": "https://github.com/blaiszik/mintmatter",
+      "keywords": [
+        "materials-science",
+        "chemistry",
+        "matplotlib",
+        "scientific-figures",
+        "agents",
+        "publication"
+      ]
+    }
+  ]
+}

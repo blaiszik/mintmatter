@@ -1,0 +1,17 @@
+{
+  "name": "mintmatter",
+  "version": "0.1.0",
+  "description": "Journal-grade materials and chemistry figures for agents and scientists, built on mintfig: 39 data-carrying panel kinds, computed facts, a 45-rule domain audit, built-in scientific file readers, and exact-millimetre journal/slide plates.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "mintmatter": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mintmatter",
+        "mintfig",
+        "mcp"
+      ]
+    }
+  }
+}

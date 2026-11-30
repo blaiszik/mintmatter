@@ -1,0 +1,219 @@
+"""mintmatter: journal-grade materials and chemistry figures built on mintfig.
+
+Every converted builder is a registered, data-carrying mintfig panel kind
+(``matter.xrd`` ...): its spec round-trips through JSON (``mint.load``, ``mint.edit``),
+its facts are computed from the data (:func:`facts`), and its text and line sizes follow
+the target, so ``mm.render(..., journal="nature", columns="single")`` is an exact 89 mm
+figure. Importing this package registers the kinds (mintfig also imports it on demand
+through the ``mintfig.panels`` entry point).
+"""
+
+from __future__ import annotations
+
+__version__ = "0.1.0"
+
+from ._core import (
+    Fact,
+    MatterCtx,
+    data,
+    facts,
+    kind_arguments,
+    matter_kind,
+    matter_kinds,
+    matter_panel,
+    rebuild,
+)
+from ._geometry import (
+    Bonds,
+    Polyhedron,
+    View,
+    best_view,
+    complete_boundary,
+    find_polyhedra,
+    guess_bonds,
+    nearest_zone_axis,
+    reduced_formula,
+    supercell,
+    zone_axis_view,
+)
+from ._text import chem, parse_space_group, space_group
+from .advanced import arrhenius, ashby, chem_space, operando_contour
+from .agent import auto, edit, figure, inspect, load_spec
+from .audit import check_chem, check_matter
+from .battery import cycling, dqdv, gcd, rate_capability
+from .catalysis import reaction_profile, volcano
+from .crystallography import Reflection, bragg_positions
+from .diffraction import xrd
+from .dynamics import msd, phonon, rdf
+from .eds import eds_map, line_profile
+from .electrochem import cv, nyquist
+from .electronic import band_dos
+from .fix import fix
+from .insitu import pattern_stack
+from .io import Echem, Image, Impedance, Pattern, SpaceGroup, Spectrum, Structure, read
+from .journals import (
+    JOURNAL_ALIASES,
+    MANUSCRIPT_STYLE,
+    MATTER_JOURNALS,
+    JournalProfile,
+    Manuscript,
+    caption_for,
+    get_journal,
+    panel_legend,
+    panel_legends,
+    render,
+)
+from .kinetics import lsv, tafel
+from .microscopy import micrograph
+from .ml import learning_curve, parity_density
+from .mlip import parity
+from .periodic import periodic_table
+from .phase import phase_diagram, pourbaix
+from .review import review, review_brief, review_sheet, review_text
+from .rules import rule_table
+from .schema import schema
+from .slides import SLIDE_TARGETS, slide_regions
+from .spectroscopy import spectrum, xps
+from .structures import (
+    crystal,
+    from_ase,
+    from_pymatgen,
+    molecule,
+    molecule3d,
+    validate_molecule_2d,
+)
+from .thermo import convex_hull, isotherm, ternary
+from .xas import exafs, xanes
+
+__all__ = [
+    "JOURNAL_ALIASES",
+    "MANUSCRIPT_STYLE",
+    "MATTER_JOURNALS",
+    "SLIDE_TARGETS",
+    "Bonds",
+    "Echem",
+    "Fact",
+    "Image",
+    "Impedance",
+    "JournalProfile",
+    "Manuscript",
+    "MatterCtx",
+    "Pattern",
+    "Polyhedron",
+    "Reflection",
+    "SpaceGroup",
+    "Spectrum",
+    "Structure",
+    "View",
+    "__version__",
+    "arrhenius",
+    "ashby",
+    "auto",
+    "band_dos",
+    "best_view",
+    "bragg_positions",
+    "caption_for",
+    "check_chem",
+    "check_matter",
+    "chem",
+    "chem_space",
+    "complete_boundary",
+    "convex_hull",
+    "crystal",
+    "cv",
+    "cycling",
+    "data",
+    "dqdv",
+    "edit",
+    "eds_map",
+    "exafs",
+    "facts",
+    "figure",
+    "find_polyhedra",
+    "fix",
+    "from_ase",
+    "from_pymatgen",
+    "gcd",
+    "get_journal",
+    "guess_bonds",
+    "inspect",
+    "isotherm",
+    "kind_arguments",
+    "learning_curve",
+    "line_profile",
+    "load_spec",
+    "lsv",
+    "matter_kind",
+    "matter_kinds",
+    "matter_panel",
+    "micrograph",
+    "molecule",
+    "molecule3d",
+    "msd",
+    "nearest_zone_axis",
+    "nyquist",
+    "operando_contour",
+    "panel_legend",
+    "panel_legends",
+    "parity",
+    "parity_density",
+    "parse_space_group",
+    "pattern_stack",
+    "periodic_table",
+    "phase_diagram",
+    "phonon",
+    "pourbaix",
+    "rate_capability",
+    "rdf",
+    "reaction_profile",
+    "read",
+    "rebuild",
+    "reduced_formula",
+    "render",
+    "review",
+    "review_brief",
+    "review_sheet",
+    "review_text",
+    "rule_table",
+    "schema",
+    "slide_regions",
+    "space_group",
+    "spectrum",
+    "supercell",
+    "tafel",
+    "ternary",
+    "validate_molecule_2d",
+    "volcano",
+    "xanes",
+    "xps",
+    "xrd",
+    "zone_axis_view",
+]
+
+
+# The demonstration builders moved to mintmatter.examples. They stay reachable as
+# mm.build_* (the gallery uses them) but are not part of the public API.
+_EXAMPLES = frozenset(
+    {
+        "build_aspirin_esp_2d_data",
+        "build_c60_fullerene",
+        "build_caffeine_3d",
+        "build_dual_atom_ni_fe_n6_data",
+        "build_gc_basepair_3d",
+        "build_layered_licoo2",
+        "build_mof5_cage",
+        "build_oseltamivir_2d_data",
+        "build_perovskite_supercell",
+        "build_rubpy3_3d",
+        "build_twisted_bilayer_graphene",
+        "octahedron_faces",
+    }
+)
+
+
+def __getattr__(name: str):  # module-level lazy attribute (PEP 562)
+    if name in _EXAMPLES:
+        from . import examples
+
+        return getattr(examples, name)
+    raise AttributeError(f"module 'mintmatter' has no attribute {name!r}")
