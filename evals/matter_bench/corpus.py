@@ -247,7 +247,7 @@ def mpl_parity(*, square: bool, r2_only: bool = False, units: bool = True, n: bo
 
 
 def mpl_nyquist(*, equal: bool, freq: bool = True, fit: str | None = None) -> Figure:
-    fig, ax = _fig(5.0, 3.0)
+    fig, ax = _fig(5.0, 3.0 if equal else 4.2)
     zr, zi, _ = _nyq(40.0)
     ax.plot(zr, zi, "o", ms=3, label="measured")
     if fit is not None:
