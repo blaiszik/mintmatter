@@ -94,11 +94,16 @@ def fix(fig_or_exp: Figure | mint.Explanation) -> dict[str, Any]:
     message, fix_hint}], "remaining": [rule ids still found after the fixes]}``. Axes that
     are mintmatter panels (data tier) are left alone: rebuild those from their arguments.
     """
+    from ._plotly_audit import fix_plotly_matter, is_plotly_figure
+
+    if is_plotly_figure(fig_or_exp):
+        return fix_plotly_matter(fig_or_exp)
+
     fig = fig_or_exp.fig if hasattr(fig_or_exp, "fig") else fig_or_exp
     if not isinstance(fig, Figure):
         raise mint.ExplainError(
-            f"fix() needs a Matplotlib Figure or a mint.Explanation, got {type(fig_or_exp).__name__}.",
-            fix_hint="Pass the figure (plt.gcf(), exp.fig).",
+            f"fix() needs a Matplotlib Figure, Plotly Figure, or mint.Explanation, got {type(fig_or_exp).__name__}.",
+            fix_hint="Pass the figure (plt.gcf(), exp.fig, or a Plotly go.Figure).",
         )
     issues, _ = run_rules(fig, tiers=("heuristic",))
     changed: list[dict[str, Any]] = []

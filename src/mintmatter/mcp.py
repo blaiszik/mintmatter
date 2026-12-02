@@ -10,9 +10,11 @@ content and ``structuredContent``; figures also show in the ``ui://mintfig/figur
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
+import os
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -379,6 +381,29 @@ def _tool_figure(args: Mapping[str, Any]) -> dict[str, Any]:
     return _figure_result(payload, "matter_figure")
 
 
+@contextlib.contextmanager
+def _matter_check_env() -> Iterator[None]:
+    """Point mintfig's script/notebook runner at ``mintmatter.audit:check_matter``."""
+    prev_fn = os.environ.get("MINTFIG_CHECK_FN")
+    prev_pp = os.environ.get("PYTHONPATH")
+    matter_root = str(Path(__file__).resolve().parents[1])
+    os.environ["MINTFIG_CHECK_FN"] = "mintmatter.audit:check_matter"
+    pp_parts = [p for p in (prev_pp or "").split(os.pathsep) if p]
+    if matter_root not in pp_parts:
+        os.environ["PYTHONPATH"] = os.pathsep.join([matter_root, *pp_parts])
+    try:
+        yield
+    finally:
+        if prev_fn is None:
+            os.environ.pop("MINTFIG_CHECK_FN", None)
+        else:
+            os.environ["MINTFIG_CHECK_FN"] = prev_fn
+        if prev_pp is None:
+            os.environ.pop("PYTHONPATH", None)
+        else:
+            os.environ["PYTHONPATH"] = prev_pp
+
+
 def _tool_check(args: Mapping[str, Any]) -> dict[str, Any]:
     from mintfig.mcp_server import MCPServer, _ensure_agg_backend
 
@@ -399,12 +424,12 @@ def _tool_check(args: Mapping[str, Any]) -> dict[str, Any]:
             "Drop 'review' to check the script, or call mm.review(fig, out='review.png') on the figure it draws.",
             rule="unsupported_file_type")
     if suffix in _SCRIPT_SUFFIXES:
-        # mintfig's own check: same suffix/symlink rules, interpreter validation, timeout,
-        # subprocess with closed stdin, and PNG previews.
+        # mintfig's own check runner with mintmatter's domain audit hook: same suffix/symlink
+        # rules, interpreter validation, timeout, subprocess with closed stdin, and PNG previews.
         from mintfig.mcp_server import _strict_claims_env
 
         sub = {k: args[k] for k in ("path", "claim", "python") if args.get(k) is not None}
-        with _strict_claims_env(_strict(args)):  # the script runs in a subprocess that reads it
+        with _strict_claims_env(_strict(args)), _matter_check_env():
             result = MCPServer(plugins=False)._tool_mint_check(sub)
         result["structuredContent"]["tool"] = "matter_check"
         first = result["content"][0]

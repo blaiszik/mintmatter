@@ -14,7 +14,20 @@ from typing import Any
 from mintfig import ExplainError
 
 from ._errors import fail
-from .adapters import from_ase, from_pymatgen
+from .adapters import (
+    from_ase,
+    from_pymatgen,
+    from_pymatgen_bands_dos,
+    from_pymatgen_chem_pot,
+    from_pymatgen_phase_diagram,
+    from_pymatgen_phonon,
+    from_pymatgen_pourbaix,
+    from_pymatgen_xrd,
+    from_pymatviz_elements,
+    from_pymatviz_spacegroups,
+    from_pymatviz_trajectory_msd,
+    from_pymatviz_trajectory_rdf,
+)
 from .cif import read_cif
 from .datasets import Dataset, Echem, Image, Impedance, Pattern, SpaceGroup, Spectrum, Structure
 from .echem import read_dta, read_mpt
@@ -131,6 +144,16 @@ __all__ = [
     "detect_kind",
     "from_ase",
     "from_pymatgen",
+    "from_pymatgen_bands_dos",
+    "from_pymatgen_chem_pot",
+    "from_pymatgen_phase_diagram",
+    "from_pymatgen_phonon",
+    "from_pymatgen_pourbaix",
+    "from_pymatgen_xrd",
+    "from_pymatviz_elements",
+    "from_pymatviz_spacegroups",
+    "from_pymatviz_trajectory_msd",
+    "from_pymatviz_trajectory_rdf",
     "read",
     "read_cif",
     "read_dta",

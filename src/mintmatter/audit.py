@@ -143,12 +143,17 @@ def check_matter(
     than the slide allows is a blocking ``matter_slide_overflow``, a stroke under the minimum
     line width blocks, and more than three panels is ``matter_slide_many_panels``.
     """
+    from ._plotly_audit import check_plotly_matter, is_plotly_figure
+
+    if is_plotly_figure(fig_or_exp):
+        return check_plotly_matter(fig_or_exp, claim=claim, width=width)
+
     is_exp = hasattr(fig_or_exp, "summary") and hasattr(fig_or_exp, "fig")
     fig = fig_or_exp.fig if hasattr(fig_or_exp, "fig") else fig_or_exp
     if not isinstance(fig, Figure):
         raise mint.ExplainError(
-            f"check_matter() needs a Matplotlib Figure or a mint.Explanation, got {type(fig_or_exp).__name__}.",
-            fix_hint="Pass the figure (plt.gcf(), exp.fig) or the result of mm.render(...).",
+            f"check_matter() needs a Matplotlib Figure, Plotly Figure, or mint.Explanation, got {type(fig_or_exp).__name__}.",
+            fix_hint="Pass the figure (plt.gcf(), exp.fig, Plotly go.Figure) or the result of mm.render(...).",
         )
     base: dict[str, Any] = dict(fig_or_exp.summary() if is_exp else mint.check(fig, claim, width=width))
     issues: list[dict[str, Any]] = list(base.get("issues", []))

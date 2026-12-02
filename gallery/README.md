@@ -13,7 +13,8 @@ source line says which. Run the commands from the repository root.
 | [Manuscript mode](#manuscript-mode) | White ground, publisher tag styles (`a`, `(a)`, `A`), and cross-journal width scaling | Plates E, G, F, 09 |
 | [Slides and dark talks](#slides-and-dark-talks) | 16:9 / 4:3 region layout, 18 pt typography, and `obsidian` presentation slides | Slide targets, Plates A, 07, 13 |
 | [Reviewer sheet and prototype rebuilds](#reviewer-sheet-and-prototype-rebuilds) | Automated `mm.review` / `mm.fix` annotations and the 17 rebuilt prototype plates | Plate C, Before & after |
-| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–H & 01–17 |
+| [pymatviz integration and new panels](#pymatviz-integration-and-new-panels) | MatterViz widget handoff, MD trajectory extraction, split/hist/scatter periodic tables, `chem_pot`, `brillouin_zone`, `cumulative_error`, `spacegroup_bar`, and Plotly reviewer sheets | Plates I, J, K |
+| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–K & 01–17 |
 
 ---
 
@@ -162,9 +163,72 @@ The prototype's 17 plates (`prototypes/mintmatter/output/`, frozen) were all 240
 
 ---
 
+## pymatviz integration and new panels
+
+Zero-dependency bidirectional adapters (`mm.from_pymatviz` / `mm.to_pymatviz_payload`), five publication-grade panels inspired by `pymatviz` (`periodic_table` split/histogram/scatter modes, `chem_pot`, `brillouin_zone`, `cumulative_error`, `spacegroup_bar`), and automated `mm.review` / `mm.fix` sheets for Plotly figures.
+
+### MatterViz widgets to a ship-gated plate — Nature double (183.0 × 143.0 mm)
+
+Four duck-typed `pymatviz` widgets (`StructureWidget`, `ConvexHullWidget`, `XrdWidget`, and `PeriodicTableWidget`) compiled via `mm.from_pymatviz(...)` into one checked publication plate with zero optional dependencies.
+See also: [manuscript twin](output/plate_i_pymatviz_manuscript.png) · [`plate_i_pymatviz_widgets.py`](plate_i_pymatviz_widgets.py)
+
+![Plate I: four pymatviz widgets compiled into a Nature double-column explain plate](output/plate_i_pymatviz_explain.png)
+
+### Single `TrajectoryWidget` to crystal, RDF, and MSD — Nature double (183.0 × 84.2 mm)
+
+One 45-frame periodic Li–S MD `TrajectoryWidget` unpacked via `mode="structure"`, `mode="rdf"`, and `mode="msd"` into a 2×2×2 supercell view, first-shell `g(r)` (`r = 2.08 Å`, `CN = 6.0`), and PBC-unwrapped Li diffusion.
+Script: [`plate_i_pymatviz_widgets.py`](plate_i_pymatviz_widgets.py)
+
+![Plate I trajectory: single TrajectoryWidget rendered as crystal structure, Li-S g(r), and unwrapped Li MSD](output/plate_i_trajectory_md.png)
+
+### 3D `StructureWidget` camera handoff — Nature double (183.0 × 77.7 mm)
+
+Exact `[001]` and `[111]` orientations of rock-salt MgO carried directly from `StructureWidget.camera_position` (`[0, 0, 12]` vs `[10, 10, 10]`) and round-tripped via `mm.to_pymatviz_payload`.
+Script: [`plate_i_pymatviz_widgets.py`](plate_i_pymatviz_widgets.py)
+
+![Plate I camera handoff: exact [001] and [111] views of MgO from StructureWidget camera vectors](output/plate_i_camera_handoff.png)
+
+### Split-tile, histogram, and scatter periodic tables — Nature double (183.0 × 151.0 mm; 183.0 × 83.8 mm)
+
+2-way diagonal split (DFT vs MLIP bulk modulus) and 4-way quadrant split (four MLIPs' formation-energy MAE), plus shared-axis histogram-in-tile (`tile_mode="hist"`) and parity scatter-in-tile (`tile_mode="scatter"`, `parity_line=True`) periodic tables.
+Script: [`plate_j_pymatviz_panels.py`](plate_j_pymatviz_panels.py)
+
+![Plate J splits: 2-way diagonal and 4-way quadrant split-tile periodic tables](output/plate_j_ptable_splits.png)
+
+![Plate J histograms: histogram-in-tile periodic table of elemental formation-energy distributions](output/plate_j_ptable_hists.png)
+
+![Plate J scatter: scatter-in-tile periodic table of per-element MLIP vs DFT parity](output/plate_j_ptable_scatter.png)
+
+### Chemical potential domains and Brillouin zone — Nature double (183.0 × 84.0 mm) & `obsidian` slide (240.0 × 104.9 mm)
+
+2D Li–Co–O chemical potential stability diagram (`matter.chem_pot`) paired with the pure-NumPy 14-face FCC Si first Brillouin zone (`matter.brillouin_zone`, showing `b₁`, `b₂`, `b₃` and the `Γ–X–W–K–Γ–L` path) in both Nature double light and `obsidian` slide dark themes.
+Script: [`plate_j_pymatviz_panels.py`](plate_j_pymatviz_panels.py)
+
+![Plate J chem_pot and BZ light: Li-Co-O chemical potential diagram and FCC Si first Brillouin zone](output/plate_j_chem_pot_bz.png)
+
+![Plate J chem_pot and BZ dark: obsidian slide theme of Li-Co-O chemical potential diagram and FCC Si Brillouin zone](output/plate_j_chem_pot_bz_dark.png)
+
+### Cumulative error ECDF and 7-system spacegroup bar — Nature double (183.0 × 80.3 mm)
+
+Four-model Matbench-style cumulative error ECDF (`matter.cumulative_error` with a 43 meV/atom / 1 kcal/mol threshold) alongside a 1,000-structure 7-crystal-system symmetry bar chart (`matter.spacegroup_bar`).
+Script: [`plate_j_pymatviz_panels.py`](plate_j_pymatviz_panels.py)
+
+![Plate J cumulative error and spacegroup bar: four MLIPs' ECDF and 7-crystal-system symmetry distribution](output/plate_j_cumulative_spacegroup.png)
+
+### Plotly reviewer sheets (`mm.review` and `mm.fix`) — Science full (184.0 × 164.8 mm; 184.0 × 138.3 mm)
+
+Before/after audit and automated repair of duck-typed `pymatviz`-style Plotly figures without importing `plotly` or `kaleido`: `mm.fix` replaces `Jet` with `Viridis` and squares non-square parity axes on a deep copy while pinning missing units, wavelengths, and sample counts for a person.
+Script: [`plate_k_plotly_review.py`](plate_k_plotly_review.py)
+
+![Plate K parity review: before and after mm.review/mm.fix on a Plotly MLIP parity plot](output/plate_k_plotly_parity_review.png)
+
+![Plate K multi-subplot review: targeted repair of subplot 1 while pinning subplot 0 missing wavelength](output/plate_k_plotly_multi_review.png)
+
+---
+
 ## Full plate index
 
-### The eight library plates (A–H)
+### The eleven library plates (A–K)
 
 Each is its own script and writes into `output/`. Widths are the journal's column preset;
 heights are those of the current files.
@@ -179,6 +243,9 @@ heights are those of the current files.
 | F | [explain](output/plate_f_microscopy.png), [manuscript](output/plate_f_microscopy_manuscript.png) | Science, double | 121.0 × 170.1; 121.0 × 121.7 | Microscopy calibrated from the TIFF, d-spacing checked against the CIF | `.venv/bin/python gallery/plate_f_microscopy.py` |
 | G | [explain](output/plate_g_operando.png), [manuscript](output/plate_g_operando_manuscript.png) | ACS, double | 177.8 × 164.0; 177.8 × 125.0 | One FeN₄ site, four operando techniques that agree | `.venv/bin/python gallery/plate_g_operando.py` |
 | H | [chat](output/plate_h_campaign.png), [manuscript](output/plate_h_campaign_manuscript.png) | Wiley, double (chat width for the round report) | 140.0 × 129.0; 178.0 × 168.7 | The round report an autonomous-lab agent sends, its claims checked | `.venv/bin/python gallery/plate_h_campaign.py` |
+| I | [explain](output/plate_i_pymatviz_explain.png), [manuscript](output/plate_i_pymatviz_manuscript.png), [trajectory MD](output/plate_i_trajectory_md.png), [camera handoff](output/plate_i_camera_handoff.png) | Nature, double | 183.0 × 143.0; 183.0 × 119.5; 183.0 × 84.2; 183.0 × 77.7 | MatterViz widget handoff (`from_pymatviz`), single `TrajectoryWidget` → crystal + RDF + MSD, and 3D `camera_position` `[001]` / `[111]` handoff | `.venv/bin/python gallery/plate_i_pymatviz_widgets.py` |
+| J | [splits](output/plate_j_ptable_splits.png), [hists](output/plate_j_ptable_hists.png), [scatter](output/plate_j_ptable_scatter.png), [chem_pot + BZ](output/plate_j_chem_pot_bz.png), [dark slide](output/plate_j_chem_pot_bz_dark.png), [ECDF + spg](output/plate_j_cumulative_spacegroup.png) | Nature, double; screen `slide`, `obsidian` | 183.0 × 151.0; 183.0 × 83.8; 183.0 × 83.8; 183.0 × 84.0; 240.0 × 104.9; 183.0 × 80.3 | Split-tile, histogram, and parity-scatter periodic tables; Li–Co–O `chem_pot` + FCC Si `brillouin_zone` (light & dark); `cumulative_error` + 7-system `spacegroup_bar` | `.venv/bin/python gallery/plate_j_pymatviz_panels.py` |
+| K | [parity review](output/plate_k_plotly_parity_review.png), [multi-subplot review](output/plate_k_plotly_multi_review.png) | Science, full | 184.0 × 164.8; 184.0 × 138.3 | Before/after `mm.review(..., fixed=True)` on single-panel and 2-subplot `pymatviz`-style Plotly figures (`Jet` → `Viridis`, 1:1 square parity, targeted subplot repair) | `.venv/bin/python gallery/plate_k_plotly_review.py` |
 
 ### The 17 rebuilt showcase plates (01–17)
 

@@ -54,12 +54,15 @@ Exit codes: `0` ship, `1` fix, `2` error. Errors carry a `fix_hint`; under `--js
 | Which neighbours at what distance (EXAFS)? | `matter.exafs` | `x, y` | |
 | Is it a metal; how large is the gap? | `matter.band_dos` | `k_dist, bands` | |
 | Is the lattice dynamically stable? | `matter.phonon` | `q_dist, frequencies` | |
+| What is the first Brillouin zone and k-path? | `matter.brillouin_zone` | `cell` | |
+| How are structures distributed across space groups? | `matter.spacegroup_bar` | `spacegroups` | |
 | How far apart are neighbours in the liquid or glass? | `matter.rdf` | `r, g` | |
 | How fast does it diffuse? | `matter.msd` | `time, msd` | |
 | Is it stable against decomposition? | `matter.convex_hull` | `x, formation_energy` | |
 | Where does a composition sit in a three-component system? | `matter.ternary` | `points` | |
 | Which phases at which temperature and composition? | `matter.phase_diagram` | `boundaries, fields` | |
 | Which species is stable at this potential and pH? | `matter.pourbaix` | `regions` | |
+| Which phase is stable vs chemical potential? | `matter.chem_pot` | `domains` | |
 | How much gas does it take up; is it porous? | `matter.isotherm` | `p_rel, uptake_ads` | |
 | What is the activation energy? | `matter.arrhenius` | `series` | |
 | Which material wins on two properties at once? | `matter.ashby` | `families` | |
@@ -68,6 +71,7 @@ Exit codes: `0` ship, `1` fix, `2` error. Errors carry a `fix_hint`; under `--js
 | Is the model accurate? | `matter.parity` | `y_true, y_pred` | |
 | Is the model accurate over 10⁵–10⁶ points? | `matter.parity_density` | `y_true, y_pred` | .npy .npz |
 | How much training data reaches the target error? | `matter.learning_curve` | `n_train, errors` | |
+| What share of predictions fall within an error target? | `matter.cumulative_error` | `errors` | |
 | Which step limits the reaction? | `matter.reaction_profile` | `steps, pathways` | |
 | Which catalyst sits nearest the volcano top? | `matter.volcano` | `descriptor_x, volcano_y, catalysts` | |
 | Where are the redox peaks; is it reversible? | `matter.cv` | `curves` | .mpt .DTA |

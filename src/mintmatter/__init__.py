@@ -41,8 +41,11 @@ from .advanced import arrhenius, ashby, chem_space, operando_contour
 from .agent import auto, edit, figure, inspect, load_spec
 from .audit import check_chem, check_matter
 from .battery import cycling, dqdv, gcd, rate_capability
+from .brillouin import brillouin_zone
 from .catalysis import reaction_profile, volcano
+from .chem_pot import chem_pot
 from .crystallography import Reflection, bragg_positions
+from .cumulative import cumulative_error
 from .diffraction import xrd
 from .dynamics import msd, phonon, rdf
 from .eds import eds_map, line_profile
@@ -82,6 +85,7 @@ from .structures import (
     molecule3d,
     validate_molecule_2d,
 )
+from .symmetry import spacegroup_bar
 from .thermo import convex_hull, isotherm, ternary
 from .xas import exafs, xanes
 
@@ -112,14 +116,17 @@ __all__ = [
     "band_dos",
     "best_view",
     "bragg_positions",
+    "brillouin_zone",
     "caption_for",
     "check_chem",
     "check_matter",
     "chem",
+    "chem_pot",
     "chem_space",
     "complete_boundary",
     "convex_hull",
     "crystal",
+    "cumulative_error",
     "cv",
     "cycling",
     "data",
@@ -133,6 +140,7 @@ __all__ = [
     "fix",
     "from_ase",
     "from_pymatgen",
+    "from_pymatviz",
     "gcd",
     "get_journal",
     "guess_bonds",
@@ -178,10 +186,13 @@ __all__ = [
     "schema",
     "slide_regions",
     "space_group",
+    "spacegroup_bar",
     "spectrum",
     "supercell",
     "tafel",
     "ternary",
+    "to_pymatviz",
+    "to_pymatviz_payload",
     "validate_molecule_2d",
     "volcano",
     "xanes",
@@ -211,7 +222,14 @@ _EXAMPLES = frozenset(
 )
 
 
+_LAZY_PYMATVIZ = frozenset({"from_pymatviz", "to_pymatviz", "to_pymatviz_payload"})
+
+
 def __getattr__(name: str):  # module-level lazy attribute (PEP 562)
+    if name in _LAZY_PYMATVIZ:
+        from . import pymatviz
+
+        return getattr(pymatviz, name)
     if name in _EXAMPLES:
         from . import examples
 

@@ -45,6 +45,10 @@ io = [
     "rdkit>=2023.9",
     "rosettasciio>=0.4",
 ]
+pymatviz = [
+    "pymatviz>=0.10",
+    "plotly>=5.0",
+]
 all = [
     "mintmatter[pub,io]",
 ]

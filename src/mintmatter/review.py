@@ -209,8 +209,9 @@ def _figure_of(obj: Any, name: str) -> Figure:
     fig = obj.fig if hasattr(obj, "fig") else obj
     if not isinstance(fig, Figure):
         raise mint.ExplainError(
-            f"review() needs a Matplotlib Figure or a mint.Explanation for {name}, got {type(obj).__name__}.",
-            fix_hint="Pass the figure (plt.gcf(), exp.fig) or the result of mm.render(...).",
+            f"review() needs a Matplotlib Figure, Plotly Figure, or mint.Explanation for {name}, "
+            f"got {type(obj).__name__}.",
+            fix_hint="Pass the figure (plt.gcf(), exp.fig, Plotly go.Figure) or the result of mm.render(...).",
         )
     return fig
 
@@ -823,9 +824,15 @@ def _match(before: list[dict], after: list[dict]) -> tuple[dict[int, dict], list
     return pairs, pool
 
 
-def _plan(fig_or_exp: Any, claim: str | None, fixed: Any) -> dict[str, Any]:
+def _plan(fig_or_exp: Any, claim: str | None, fixed: Any, *, render_preview: bool = True) -> dict[str, Any]:
     """Audit, number, and (for a before/after) fix a copy and re-audit it."""
-    fig = _figure_of(fig_or_exp, "the figure")
+    from ._plotly_audit import _copy_plotly, _plotly_to_preview_figure, is_plotly_figure
+
+    is_plotly = is_plotly_figure(fig_or_exp)
+    if is_plotly:
+        fig: Any = _plotly_to_preview_figure(fig_or_exp) if render_preview else None
+    else:
+        fig = _figure_of(fig_or_exp, "the figure")
     report = check_matter(fig_or_exp, claim)
     findings = _number(report["issues"])
     rules_passed = sum(1 for c in report.get("matter_rules_checked", ()) if c.get("status") == "passed")
@@ -834,15 +841,33 @@ def _plan(fig_or_exp: Any, claim: str | None, fixed: Any) -> dict[str, Any]:
     if fixed is None or fixed is False:
         return plan
     is_exp = hasattr(fig_or_exp, "summary") and hasattr(fig_or_exp, "fig")
-    if fixed is True:
-        after_fig = _copy(fig)
-        fix_report = _apply_fix(after_fig)
-        method = "mm.fix on a copy (pickle round trip)"
+    if is_plotly:
+        if fixed is True:
+            after_plotly = _copy_plotly(fig_or_exp)
+            fix_report = _apply_fix(after_plotly)
+            after_report = check_matter(after_plotly, claim)
+            after_fig: Any = _plotly_to_preview_figure(after_plotly) if render_preview else None
+            method = "mm.fix on a copy (Plotly deep copy)"
+        elif is_plotly_figure(fixed):
+            fix_report = None
+            after_report = check_matter(fixed, claim)
+            after_fig = _plotly_to_preview_figure(fixed) if render_preview else None
+            method = "a fixed Plotly figure supplied by the caller"
+        else:
+            after_fig = _figure_of(fixed, "fixed=")
+            fix_report = None
+            after_report = check_matter(after_fig, claim)
+            method = "a fixed figure supplied by the caller"
     else:
-        after_fig = _figure_of(fixed, "fixed=")
-        fix_report = None
-        method = "a fixed figure supplied by the caller"
-    after_report = check_matter(_ExpView(fig_or_exp, after_fig) if is_exp else after_fig, claim)
+        if fixed is True:
+            after_fig = _copy(fig)
+            fix_report = _apply_fix(after_fig)
+            method = "mm.fix on a copy (pickle round trip)"
+        else:
+            after_fig = _figure_of(fixed, "fixed=")
+            fix_report = None
+            method = "a fixed figure supplied by the caller"
+        after_report = check_matter(_ExpView(fig_or_exp, after_fig) if is_exp else after_fig, claim)
     after_all = _number(after_report["issues"])
     pairs, introduced = _match(findings, after_all)
     next_n = len(findings) + 1
@@ -1231,7 +1256,7 @@ def review_text(
         findings, fx = res["findings"], res.get("fixed")
         ship = res["ship"]
     else:
-        plan = _plan(fig_or_result, claim, fixed)
+        plan = _plan(fig_or_result, claim, fixed, render_preview=False)
         findings, ship = plan["findings"], plan["ship"]
         fx = plan["fixed"]
         if fx is not None:
