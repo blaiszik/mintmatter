@@ -4,6 +4,18 @@ All notable changes to `mintmatter` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [0.2.0] - 2026-12-03
+
+### Added
+- **Crisp ink-pen-on-paper & luminous starlight 2D/3D styles:** Added 5 technical-ink art styles (`ink`, `ink_wash`, `stipple`, `patent`, `risograph`) and a glowing celestial `starlight` style for both 2D molecular skeletal drawings (`mm.molecule(..., draw_style=...)`) and 3D molecules/crystals (`mm.molecule3d` / `mm.crystal(..., draw_style=...)`), integrating seamlessly with `mintfig`'s `ink_paper` and `starlight` themes and `mintfig.config` defaults.
+- **Flicker-free structure animations (`mintmatter.animate`):** Added `animate_structure`, `save_animation`, `AnimationResult`, `measure_animation_flicker`, and `ANIMATION_FORMATS`. Eliminates GIF rotation color flicker via rotation-invariant 3D `fixed_bounds` projection, a locked 360×360 directional light frustum, foreground-only global palette quantization, and exact perceptual-weighted NumPy nearest-color mapping. Supports smooth GIF, animated WebP, lossless APNG, interactive HTML5 canvas turntable, and MP4/WebM (via `ffmpeg`), with automatic recording into `mintfig.memory`.
+- **Chemistry & materials physical fidelity test suite (`tests/test_physical_fidelity.py`):** 34 tests validating crystallographic geometry and Bragg diffraction physics, spectroscopy and electrochemistry conservation/sign conventions, thermodynamic convex hulls and Nernst slopes, 2D/3D molecular geometry/stereochemistry, and ink/starlight style rendering contracts.
+- **pymatviz adapters, Plotly auditing/review, and new panels:** Added `pymatviz` interoperability, Plotly figure domain auditing/review, new panels (`brillouin_zone`, `chem_pot`, `cumulative_error`, `spacegroup_bar`), and showcase Plates I–K.
+
+### Fixed
+- **3D `starlight` visual contrast:** Reworked 3D `starlight` spheres with deep midnight-glass interiors, high-chroma element colors, crisp Fresnel neon rims, tight specular catchlights, slender glowing filament bonds, and exterior-weighted bloom so 3D molecules match the crisp luminous contrast of 2D `starlight`.
+- **ESP polarity convention:** Standardized electrostatic potential surface coloration across `structures.py`, `examples.py`, and showcase Plate 17.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

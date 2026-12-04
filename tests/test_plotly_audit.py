@@ -5,8 +5,9 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-import mintmatter as mm
 import pytest
+
+import mintmatter as mm
 from mintmatter.audit import check_matter
 from mintmatter.fix import fix
 
@@ -371,6 +372,7 @@ def test_public_mm_entrypoints_dispatch_plotly() -> None:
 
 def test_review_plotly_parity_before_after_png_and_immutability(tmp_path) -> None:
     import matplotlib.pyplot as plt
+
     from mintmatter.review import review, review_brief, review_text
 
     xs = [-3.2, -2.5, -1.8, -1.0, -0.3, 0.2, 0.4]
@@ -618,6 +620,7 @@ def test_mcp_matter_check_runs_domain_audit_on_python_script(tmp_path, monkeypat
     """matter_check MCP tool audits both Matplotlib and Plotly figures in .py scripts with matter_* rules."""
     from mintfig import mcp_server
     from mintfig.mcp_server import MCPServer
+
     from mintmatter import mcp as matter_mcp
 
     monkeypatch.setattr(mcp_server, "_EXTENSION_TOOLS", {})

@@ -62,7 +62,10 @@ from ._geometry import (
     zone_axis_view,
 )
 from ._render3d import (
+    ALL_RENDER_STYLES,
+    LUMINOUS_STYLES,
     RenderStyle,
+    _starlight_rgb,
     display_radii,
     element_color_radius,
     projected_extent,
@@ -349,6 +352,21 @@ def _example_molecule() -> dict[str, Any]:
     }
 
 
+MoleculeDrawStyle = Literal["acs", "ink", "ink_wash", "stipple", "patent", "risograph", "starlight"]
+ALL_MOLECULE_STYLES: tuple[str, ...] = ("acs", "ink", "ink_wash", "stipple", "patent", "risograph", "starlight")
+
+
+def _config_matter_pref(key: str, fallback: Any = None) -> Any:
+    """Safely read an optional ``matter.<key>`` default from ``mintfig.config``."""
+    try:
+        from mintfig.config import get_preference
+
+        val = get_preference(f"matter.{key}")
+        return fallback if val is None else val
+    except (ImportError, OSError, ValueError):
+        return fallback
+
+
 @matter_kind("molecule", positional=("atoms", "bonds"), example=_example_molecule)
 def molecule(
     atoms: Sequence[tuple[float, float, str]],
@@ -366,6 +384,7 @@ def molecule(
     formula_box: str | None = None,
     color_mode: Literal["editorial", "mono"] = "editorial",
     aromatic_style: Literal["kekule", "circle"] = "kekule",
+    draw_style: MoleculeDrawStyle | None = None,
     title: str | None = None,
     height_mm: float = 64.0,
 ) -> Any:
@@ -398,6 +417,8 @@ def molecule(
             fail(f"bonds[{k}] has order {o!r}.", "Use 1, 2, 3, 1.5, 'wedge', 'hash', 'wavy', 'dash', 'coord' or 'hbond'.")
     one_of(color_mode, "color_mode", ("editorial", "mono"))
     one_of(aromatic_style, "aromatic_style", ("kekule", "circle"))
+    resolved_draw_style = draw_style if draw_style is not None else str(_config_matter_pref("molecule_style", "acs"))
+    d_style = one_of(resolved_draw_style, "draw_style", ALL_MOLECULE_STYLES)
     _check_text(title, "title")
     _check_text(formula_box, "formula_box")
     _check_text(highlight_label, "highlight_label")
@@ -486,7 +507,7 @@ def molecule(
     if region_words:
         parts.append("shaded: " + ", ".join(region_words))
     if atom_values:
-        parts.append(f"field: {atom_values_label or 'atom values'} (blue negative, red positive)")
+        parts.append(f"field: {atom_values_label or 'atom values'} (red negative, blue positive)")
     if any(o in ("dash", "coord", "hbond") for _, _, o in bonds):
         parts.append("dashed: coordination or hydrogen bonds")
     note = "; ".join(parts)
@@ -518,7 +539,7 @@ def molecule(
         lab_pt = m.label_pt
         extra_x = [x for x, _, _ in annotations] + [c for a in curved_arrows for c in (a[0][0], a[1][0])]
         extra_y = [y for _, y, _ in annotations] + [c for a in curved_arrows for c in (a[0][1], a[1][1])]
-        room = 0.55 * unit_b
+        room = (1.10 if atom_values else 0.55) * unit_b
         bx0, bx1 = min([*xs, *extra_x]) - room, max([*xs, *extra_x]) + room
         by0, by1 = min([*ys, *extra_y]) - room, max([*ys, *extra_y]) + room
         box_lines = [chem(line, "mathtext") for line in (formula_box or "").split("\n") if line.strip()]
@@ -527,8 +548,8 @@ def molecule(
         box_h = len(box_lines) * 1.3 * m.annot_pt * PT_TO_MM + 2 * box_pad
         key_entries: list[_KeyEntry] = []
         if atom_values and not region_legend_items:
-            key_entries = [_KeyEntry(m.chem("δ− (electron-rich)"), "#1E5AA8" if not m.dark else "#60A5FA"),
-                           _KeyEntry(m.chem("δ+ (electron-poor)"), "#C84B31" if not m.dark else "#F87171")]  # fmt: skip
+            key_entries = [_KeyEntry(m.chem("δ− (electron-rich)"), "#C84B31" if not m.dark else "#F87171"),
+                           _KeyEntry(m.chem("δ+ (electron-poor)"), "#1E5AA8" if not m.dark else "#60A5FA")]  # fmt: skip
         elif region_legend_items:
             key_entries = [_KeyEntry(m.chem(lbl), col or _region_colour(k, m.dark)) for col, lbl, k in region_legend_items]
         elif highlight_label:
@@ -556,12 +577,167 @@ def molecule(
         to_mm = Affine2D().scale(1.0 / w_mm, 1.0 / h_mm) + ax.transAxes
         stats.update({"mm_per_bond": round(mpu * unit_b, 3), "key_drawn": bool(rows), "box_drawn": bool(box_lines)})
 
+        if d_style == "starlight":
+            # Deep celestial midnight backdrop (framed card only when embedded inside a light theme)
+            from matplotlib.patches import FancyBboxPatch
+
+            star_bg = theme.background if m.dark else "#080C18"
+            ax.set_facecolor(star_bg)
+            if not m.dark:
+                ax.add_patch(
+                    FancyBboxPatch(
+                        (0.0, 0.0), 1.0, 1.0,
+                        boxstyle="round,pad=0.0,rounding_size=0.025",
+                        facecolor=star_bg, edgecolor="#283C66", linewidth=m.lw(0.75),
+                        transform=ax.transAxes, zorder=0.1, clip_on=True,
+                    )
+                )
+            # Subtle deterministic pinprick background starlight dust
+            rng_s = np.random.default_rng(17)
+            s_x = rng_s.uniform(0.04, 0.96, 26)
+            s_y = rng_s.uniform(0.06, 0.94, 26)
+            s_sz = rng_s.uniform(0.5, 2.2, 26)
+            s_al = rng_s.uniform(0.18, 0.55, 26)
+            for sx_i, sy_i, sz_i, sa_i in zip(s_x, s_y, s_sz, s_al):
+                ax.scatter([sx_i], [sy_i], s=sz_i, c="#CBE4FF", alpha=float(sa_i), linewidths=0.0, transform=ax.transAxes, zorder=0.2)
+
         # ACS 1996 proportions tied to the bond length; line weights from the context.
-        dbl_sep = unit_b * 0.145
-        wedge_half_w = unit_b * 0.125
+        dbl_sep = unit_b * (0.132 if d_style in ("ink", "patent") else 0.145)
+        wedge_half_w = unit_b * (0.118 if d_style in ("ink", "patent") else 0.125)
         bond_pt = mpu * unit_b / PT_TO_MM
-        bond_lw = float(np.clip(0.055 * bond_pt, m.lw(0.8), m.lw(1.55)))
+        base_lw = float(np.clip(0.055 * bond_pt, m.lw(0.8), m.lw(1.55)))
+        if d_style == "ink_wash":
+            bond_lw = base_lw * 1.18
+        elif d_style == "ink":
+            bond_lw = base_lw * 1.14
+        elif d_style == "patent":
+            bond_lw = base_lw * 0.94
+        elif d_style == "starlight":
+            bond_lw = base_lw * 0.95
+        else:
+            bond_lw = base_lw
         char_h = 0.5 * 0.75 * lab_pt * PT_TO_MM / mpu  # half the cap height, data units
+        # Style-aware ink & color palette for 2D crisp pen-on-paper & luminous starlight styles
+        is_star2d = d_style == "starlight"
+        if is_star2d:
+            skel_ink = "#EEF7FF"
+        elif d_style == "risograph" and not m.dark:
+            skel_ink = "#1B2440"
+        elif d_style in ("ink", "ink_wash", "stipple", "patent") and not m.dark:
+            skel_ink = "#141619"
+        else:
+            skel_ink = theme.ink
+        eff_color_mode = "mono" if d_style in ("patent", "stipple") else color_mode
+        cap_style = "butt" if d_style == "patent" else "round"
+
+        def _plot_bond(
+            x_pts: Sequence[float],
+            y_pts: Sequence[float],
+            *,
+            color: str = skel_ink,
+            lw: float = bond_lw,
+            cap: str = cap_style,
+            ls: Any = "-",
+            z: float = 2.0,
+        ) -> None:
+            if is_star2d:
+                glow_c = "#5CE1FF" if color == skel_ink else color
+                ax.plot(x_pts, y_pts, color=glow_c, lw=lw * 3.8, alpha=0.14, ls=ls, solid_capstyle="round", zorder=z - 0.3)
+                ax.plot(x_pts, y_pts, color=glow_c, lw=lw * 2.0, alpha=0.30, ls=ls, solid_capstyle="round", zorder=z - 0.15)
+                ax.plot(x_pts, y_pts, color=color, lw=lw * 0.92, alpha=0.98, ls=ls, solid_capstyle="round", zorder=z)
+            else:
+                ax.plot(x_pts, y_pts, color=color, lw=lw, ls=ls, solid_capstyle=cap, zorder=z)
+
+        # 0. Style underlays (starlight celestial halos, ink_wash medallions, stipple rings, risograph stamps)
+        if d_style in ("ink_wash", "stipple", "risograph", "starlight"):
+            bond_ord_map = {(min(i, j), max(i, j)): o for i, j, o in bonds}
+            riso_palette = ("#00838A", "#E8503A", "#E8A828", "#2B5EA7")
+            if is_star2d:
+                # Luminous nebula glow inside aromatic rings & glowing star halos behind heteroatoms
+                for ring in rings:
+                    r_pts = [(pts[k][0], pts[k][1]) for k in ring]
+                    ax.add_patch(Polygon(r_pts, closed=True, facecolor="#38BDF8", edgecolor="none", alpha=0.10, zorder=0.5))
+                for idx, (ax_x, ax_y, sym) in enumerate(pts):
+                    if sym != "C" and sym.strip():
+                        h_col = (
+                            "#FF6882" if sym.startswith("O")
+                            else "#5CE1FF" if sym.startswith("N")
+                            else "#FFD45E" if sym.startswith(("S", "P"))
+                            else "#4AF0A8"
+                        )
+                        for rad_m, al_m in ((0.44, 0.10), (0.28, 0.22)):
+                            ax.add_patch(Circle((ax_x, ax_y), radius=unit_b * rad_m, facecolor=h_col, edgecolor="none", alpha=al_m, zorder=0.6))
+                    else:
+                        # Subtle constellation node starpoint at carbon junctions
+                        ax.scatter([ax_x], [ax_y], s=max(4.0, (bond_lw ** 2) * 3.8), c="#7CE8FF", alpha=0.32, linewidths=0.0, zorder=1.6)
+                        ax.scatter([ax_x], [ax_y], s=max(1.2, (bond_lw ** 2) * 1.0), c="#FFFFFF", alpha=0.85, linewidths=0.0, zorder=2.5)
+            elif d_style == "ink_wash":
+                # Soft flat Goodsell/Ligne-Claire watercolor wash inside rings & behind heteroatoms
+                for r_idx, ring in enumerate(rings):
+                    r_pts = [(pts[k][0], pts[k][1]) for k in ring]
+                    wash_col = "#E4EFEA" if (not m.dark and r_idx % 2 == 0) else ("#EFEAE1" if not m.dark else "#1F3330")
+                    ax.add_patch(Polygon(r_pts, closed=True, facecolor=wash_col, edgecolor="none", alpha=0.58, zorder=0.5))
+                for idx, (ax_x, ax_y, sym) in enumerate(pts):
+                    if sym != "C" and sym.strip():
+                        h_col = _group_ink(sym, theme, "editorial")
+                        ax.add_patch(
+                            Circle(
+                                (ax_x, ax_y),
+                                radius=unit_b * 0.27,
+                                facecolor=h_col,
+                                edgecolor=skel_ink,
+                                alpha=0.22,
+                                linewidth=m.lw(0.55),
+                                zorder=0.6,
+                            )
+                        )
+            elif d_style == "stipple":
+                # Deterministic micro-stipple engraving dots inside aromatic / small rings
+                for ring in rings:
+                    m_r = len(ring)
+                    is_arom = any(
+                        bond_ord_map.get((min(ring[k], ring[(k + 1) % m_r]), max(ring[k], ring[(k + 1) % m_r]))) in (1.5, 2)
+                        for k in range(m_r)
+                    )
+                    if not is_arom:
+                        continue
+                    rcx = float(np.mean([pts[k][0] for k in ring]))
+                    rcy = float(np.mean([pts[k][1] for k in ring]))
+                    rr = float(np.mean([np.hypot(pts[k][0] - rcx, pts[k][1] - rcy) for k in ring])) * 0.56
+                    dot_xs, dot_ys = [], []
+                    for ring_i, (r_frac, n_dots) in enumerate(((0.35, 6), (0.68, 12), (0.96, 18))):
+                        ang0 = 0.26 * ring_i
+                        for k in range(n_dots):
+                            th = ang0 + 2.0 * math.pi * k / n_dots
+                            dot_xs.append(rcx + rr * r_frac * math.cos(th))
+                            dot_ys.append(rcy + rr * r_frac * math.sin(th))
+                    ax.scatter(
+                        dot_xs, dot_ys,
+                        s=max(1.2, (m.lw(0.65) ** 2) * 1.4),
+                        c=skel_ink, alpha=0.48, linewidths=0.0, zorder=0.6,
+                    )
+            elif d_style == "risograph":
+                # Tactile diagonally offset spot-color risograph ink fills behind rings and heteroatoms
+                off_x, off_y = 0.075 * unit_b, -0.075 * unit_b
+                for r_idx, ring in enumerate(rings):
+                    r_pts = [(pts[k][0] + off_x, pts[k][1] + off_y) for k in ring]
+                    ax.add_patch(
+                        Polygon(
+                            r_pts, closed=True,
+                            facecolor=riso_palette[r_idx % len(riso_palette)],
+                            edgecolor="none", alpha=0.22, zorder=0.5,
+                        )
+                    )
+                for idx, (ax_x, ax_y, sym) in enumerate(pts):
+                    if sym != "C" and sym.strip():
+                        r_col = "#E8503A" if sym.startswith("O") else ("#2B5EA7" if sym.startswith("N") else "#00838A")
+                        ax.add_patch(
+                            Circle(
+                                (ax_x + off_x * 0.85, ax_y + off_y * 0.85),
+                                radius=unit_b * 0.25,
+                                facecolor=r_col, edgecolor="none", alpha=0.28, zorder=0.6,
+                            )
+                        )
 
         # 1. RDKit / Nature Chemistry soft highlight ribbons behind bonds (Polygon patches)
         for r_idx, (r_atoms, r_col, _r_lbl) in enumerate(highlight_regions):
@@ -622,7 +798,7 @@ def molecule(
         if atom_values:
             # Smooth RDKit SimilarityMaps-style continuous diverging Gaussian electronic field + iso-contours
             vmax = max(abs(float(v)) for v in atom_values.values()) or 1.0
-            pad_f = unit_b * 1.15
+            pad_f = unit_b * 1.35
             gx = np.linspace(float(np.min(xs)) - pad_f, float(np.max(xs)) + pad_f, 220)
             gy = np.linspace(float(np.min(ys)) - pad_f, float(np.max(ys)) + pad_f, 220)
             XX, YY = np.meshgrid(gx, gy)
@@ -636,8 +812,8 @@ def molecule(
             fnorm = np.clip(field / fmax, -1.0, 1.0)
             dark_m = is_dark_theme(theme)
             bg_rgb_m = np.asarray(to_rgb(theme.background), dtype=float)
-            neg_rgb = np.asarray(to_rgb("#3B82F6" if dark_m else "#1E5AA8"), dtype=float)
-            pos_rgb = np.asarray(to_rgb("#F2746B" if dark_m else "#C84B31"), dtype=float)
+            neg_rgb = np.asarray(to_rgb("#F2746B" if dark_m else "#C84B31"), dtype=float)
+            pos_rgb = np.asarray(to_rgb("#3B82F6" if dark_m else "#1E5AA8"), dtype=float)
             # Composite smooth diverging Gaussian field + crisp anti-aliased iso-contour lines directly to RGB
             mag = np.abs(fnorm)
             tint = np.where(fnorm[..., None] < 0.0, neg_rgb[None, None, :], pos_rgb[None, None, :])
@@ -735,39 +911,83 @@ def molecule(
                 )
 
             elif order == "wedge":
-                # Solid tapered ACS wedge: pinpoint tip at stereocenter i -> clean base at trimmed j
+                # Solid tapered ACS wedge, or crisp technical hollow/ruled ink wedge for patent/ink styles
                 w = wedge_half_w
-                poly = Polygon(
-                    [(sx1, sy1), (sx2 + nx * w, sy2 + ny * w), (sx2 - nx * w, sy2 - ny * w)],
-                    closed=True,
-                    facecolor=theme.ink,
-                    edgecolor=theme.ink,
-                    linewidth=m.lw(0.3),
-                    zorder=2.2,
-                )
-                ax.add_patch(poly)
+                if d_style == "patent":
+                    poly = Polygon(
+                        [(sx1, sy1), (sx2 + nx * w, sy2 + ny * w), (sx2 - nx * w, sy2 - ny * w)],
+                        closed=True,
+                        facecolor=theme.background,
+                        edgecolor=skel_ink,
+                        linewidth=max(m.min_lw, bond_lw * 0.85),
+                        zorder=2.2,
+                    )
+                    ax.add_patch(poly)
+                    # Fine longitudinal ruling line inside the open patent wedge
+                    ax.plot(
+                        [sx1 + 0.30 * (sx2 - sx1), sx2],
+                        [sy1 + 0.30 * (sy2 - sy1), sy2],
+                        color=skel_ink, lw=max(m.min_lw, bond_lw * 0.55), zorder=2.3,
+                    )
+                elif d_style == "stipple":
+                    poly = Polygon(
+                        [(sx1, sy1), (sx2 + nx * w, sy2 + ny * w), (sx2 - nx * w, sy2 - ny * w)],
+                        closed=True,
+                        facecolor=theme.background,
+                        edgecolor=skel_ink,
+                        linewidth=max(m.min_lw, bond_lw * 0.82),
+                        zorder=2.2,
+                    )
+                    ax.add_patch(poly)
+                    # Stipple dots packed inside the wedge triangle
+                    sxs, sys_d = [], []
+                    for row_i in range(2, 9):
+                        frac = row_i / 9.0
+                        n_across = max(1, row_i // 2)
+                        for col_i in range(n_across):
+                            u_a = 0.0 if n_across == 1 else (col_i / (n_across - 1) - 0.5) * 1.4
+                            sxs.append(sx1 + frac * (sx2 - sx1) + nx * w * frac * u_a)
+                            sys_d.append(sy1 + frac * (sy2 - sy1) + ny * w * frac * u_a)
+                    ax.scatter(sxs, sys_d, s=max(1.2, (bond_lw ** 2) * 1.3), c=skel_ink, linewidths=0.0, zorder=2.3)
+                else:
+                    poly = Polygon(
+                        [(sx1, sy1), (sx2 + nx * w, sy2 + ny * w), (sx2 - nx * w, sy2 - ny * w)],
+                        closed=True,
+                        facecolor=skel_ink,
+                        edgecolor=("#5CE1FF" if is_star2d else skel_ink),
+                        linewidth=m.lw(0.9 if is_star2d else 0.3),
+                        zorder=2.2,
+                    )
+                    if is_star2d:
+                        ax.add_patch(
+                            Polygon(
+                                [(sx1, sy1), (sx2 + nx * w * 1.35, sy2 + ny * w * 1.35), (sx2 - nx * w * 1.35, sy2 - ny * w * 1.35)],
+                                closed=True, facecolor="#5CE1FF", edgecolor="none", alpha=0.22, zorder=1.9,
+                            )
+                        )
+                    ax.add_patch(poly)
 
             elif order in ("hash", "dash_wedge"):
                 # Iconic ChemDraw 7-bar tapered parallel hashed wedge spanning full trimmed bond
-                n_hashes = 7
+                n_hashes = 10 if d_style == "ink" else (9 if d_style == "patent" else 7)
                 for k in range(n_hashes):
                     frac = 0.08 + 0.92 * (k / max(n_hashes - 1, 1))
                     px = sx1 + frac * (sx2 - sx1)
                     py = sy1 + frac * (sy2 - sy1)
                     hw = wedge_half_w * (0.18 + 0.82 * frac)
-                    ax.plot(
+                    _plot_bond(
                         [px - nx * hw, px + nx * hw],
                         [py - ny * hw, py + ny * hw],
-                        color=theme.ink,
-                        lw=max(m.min_lw, bond_lw * 0.74),
-                        solid_capstyle="butt",
-                        zorder=2.2,
+                        color=skel_ink,
+                        lw=max(m.min_lw, bond_lw * (0.58 if d_style in ("ink", "patent") else 0.74)),
+                        cap="butt",
+                        z=2.2,
                     )
 
             elif order == "wavy":
                 ts = np.linspace(0.0, 1.0, 48)
                 amp = wedge_half_w * 0.75 * np.sin(ts * 4.0 * np.pi)
-                ax.plot(sx1 + ts * (sx2 - sx1) + amp * nx, sy1 + ts * (sy2 - sy1) + amp * ny, color=theme.ink, lw=bond_lw * 0.9, solid_capstyle="round", zorder=2.2)
+                _plot_bond(sx1 + ts * (sx2 - sx1) + amp * nx, sy1 + ts * (sy2 - sy1) + amp * ny, color=skel_ink, lw=bond_lw * 0.9, cap=cap_style, z=2.2)
 
             elif order == 2 or (order == 1.5 and ekey not in circle_arom_edges):
                 if ekey in edge_ring_info:
@@ -793,12 +1013,13 @@ def molecule(
                         cot_half = 1.0 / max(math.tan(0.5 * theta), 0.25)
                         return max(r_lbl + 0.03 * length, d_in * cot_half + 0.035 * length)
 
-                    ax.plot([sx1, sx2], [sy1, sy2], color=theme.ink, lw=bond_lw, solid_capstyle="round", zorder=2)
+                    _plot_bond([sx1, sx2], [sy1, sy2], color=skel_ink, lw=bond_lw, cap=cap_style, z=2.0)
                     b1 = _ring_bevel(i, j, (ux, uy), r1)
                     b2 = _ring_bevel(j, i, (-ux, -uy), r2)
                     ix1, iy1 = x1 + ux * b1 + nx * d_in, y1 + uy * b1 + ny * d_in
                     ix2, iy2 = x2 - ux * b2 + nx * d_in, y2 - uy * b2 + ny * d_in
-                    ax.plot([ix1, ix2], [iy1, iy2], color=theme.ink, lw=bond_lw * 0.92, solid_capstyle="butt", zorder=2)
+                    inner_scale = 0.68 if d_style == "ink" else (0.74 if d_style == "patent" else 0.92)
+                    _plot_bond([ix1, ix2], [iy1, iy2], color=skel_ink, lw=max(m.min_lw, bond_lw * inner_scale), cap="butt", z=2.0)
                 else:
                     # Exact line–line mitered acyclic double bond (lands dead-on adjacent C–X bonds!)
                     off = dbl_sep * 0.56
@@ -811,13 +1032,13 @@ def molecule(
                         p1y = sy1 + sign * ny * off + uy * ext_i
                         p2x = sx2 + sign * nx * off - ux * ext_j
                         p2y = sy2 + sign * ny * off - uy * ext_j
-                        ax.plot(
+                        _plot_bond(
                             [p1x, p2x],
                             [p1y, p2y],
-                            color=theme.ink,
-                            lw=bond_lw * 0.94,
-                            solid_capstyle="butt" if (rays_i or rays_j) else "round",
-                            zorder=2,
+                            color=skel_ink,
+                            lw=bond_lw * (0.86 if d_style in ("ink", "patent") else 0.94),
+                            cap="butt" if (rays_i or rays_j or d_style == "patent") else "round",
+                            z=2.0,
                         )
 
             elif order == 3:
@@ -825,24 +1046,39 @@ def molecule(
                 for sign in (-1.0, 0.0, 1.0):
                     b1 = r1 if sign == 0.0 else max(r1, 0.08 * length)
                     b2 = r2 if sign == 0.0 else max(r2, 0.08 * length)
-                    ax.plot(
+                    _plot_bond(
                         [x1 + ux * b1 + sign * nx * off, x2 - ux * b2 + sign * nx * off],
                         [y1 + uy * b1 + sign * ny * off, y2 - uy * b2 + sign * ny * off],
-                        color=theme.ink,
-                        lw=bond_lw * 0.88,
-                        solid_capstyle="round",
-                        zorder=2,
+                        color=skel_ink,
+                        lw=bond_lw * (0.80 if d_style in ("ink", "patent") else 0.88),
+                        cap=cap_style,
+                        z=2.0,
                     )
 
             else:
-                ax.plot([sx1, sx2], [sy1, sy2], color=theme.ink, lw=bond_lw, solid_capstyle="round", zorder=2)
+                _plot_bond([sx1, sx2], [sy1, sy2], color=skel_ink, lw=bond_lw, cap=cap_style, z=2.0)
 
         # 3. Draw heteroatoms & chemical groups with ChemDraw stacked N/H & exact terminal anchoring
         label_fs = lab_pt
+        label_family = (
+            "serif" if d_style in ("ink", "stipple")
+            else ("monospace" if d_style == "patent" else None)
+        )
+        font_kw: dict[str, Any] = {"fontfamily": label_family} if label_family else {}
         for idx, (ax_x, ax_y, sym) in enumerate(pts):
             if not _has_label(idx):
                 continue
-            col = _group_ink(sym, theme, color_mode)
+            if is_star2d:
+                clean_s = sym.strip().lstrip("*")
+                col = (
+                    "#FF7B93" if clean_s.startswith("O")
+                    else "#74E8FF" if clean_s.startswith("N")
+                    else "#FFD45E" if clean_s.startswith(("S", "P"))
+                    else "#5CF2A8" if clean_s.startswith(("F", "Cl", "Ni", "Co", "Ru"))
+                    else "#EEF7FF"
+                )
+            else:
+                col = skel_ink if eff_color_mode == "mono" else _group_ink(sym, theme, eff_color_mode)
             is_hi = idx in hi_set
 
             if _is_stacked_nh(idx):
@@ -851,11 +1087,11 @@ def molecule(
                 h_dir = -1.0 if avg_dy >= 0.0 else 1.0
                 t_n = ax.text(
                     ax_x, ax_y, "N", ha="center", va="center",
-                    fontsize=label_fs, fontweight="bold", color=col, zorder=5,
+                    fontsize=label_fs, fontweight="bold", color=col, zorder=5, **font_kw,
                 )
                 t_h = ax.text(
                     ax_x, ax_y + h_dir * max(unit_b * 0.44, 2.4 * char_h), "H", ha="center", va="center",
-                    fontsize=max(m.fine_pt, label_fs * 0.90), fontweight="bold", color=col, zorder=5,
+                    fontsize=max(m.fine_pt, label_fs * 0.90), fontweight="bold", color=col, zorder=5, **font_kw,
                 )
                 t_n._mintfig_heatmap_text = True  # type: ignore[attr-defined]
                 t_h._mintfig_heatmap_text = True  # type: ignore[attr-defined]
@@ -883,6 +1119,7 @@ def molecule(
                 fontweight="bold" if (is_hi or len(sym) <= 3) else "normal",
                 color=col,
                 zorder=5,
+                **font_kw,
             )
             t._mintfig_heatmap_text = True  # type: ignore[attr-defined]
 
@@ -943,6 +1180,7 @@ def molecule(
         "highlight_regions": [list(r) for r, _, _ in highlight_regions],
         "atom_values": atom_values,
         "charges": charges,
+        "draw_style": d_style,
         "render": stats,  # filled at draw time: mm per bond, whether the key and box fitted
     }
     return matter_panel(
@@ -1278,8 +1516,12 @@ def _cell_edges(cell: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
     return [(corners[a], corners[b]) for a, b in pairs]
 
 
-def _tag_colour(tag: str, colours: Mapping[str, str] | None, dark: bool) -> str:
-    return to_hex(element_color_radius(tag, dict(colours) if colours else None, dark=dark)[0])
+def _tag_colour(tag: str, colours: Mapping[str, str] | None, dark: bool, *, style: str | None = None) -> str:
+    c_dict = dict(colours) if colours else None
+    base = element_color_radius(tag, c_dict, dark=dark)[0]
+    if style in LUMINOUS_STYLES:
+        return to_hex(_starlight_rgb(tag, base, c_dict))
+    return to_hex(base)
 
 
 def _triad_layout(m: MatterCtx, rot: np.ndarray, cell: np.ndarray) -> tuple[list[tuple[np.ndarray, np.ndarray, str]], tuple[float, float, float, float]]:
@@ -1350,7 +1592,7 @@ def _draw_scene(ax: Axes, m: MatterCtx, scene: _Scene) -> dict[str, Any]:
         arms, tri = _triad_layout(m, rot, scene.axes_cell)
     tri_w, tri_h = (tri[1] - tri[0], tri[3] - tri[2]) if arms else (0.0, 0.0)
     key_pt = m.tick_pt
-    entries = [_KeyEntry(label, _tag_colour(tag, scene.atom_colors, m.dark)) for tag, label in scene.key]
+    entries = [_KeyEntry(label, _tag_colour(tag, scene.atom_colors, m.dark, style=scene.style)) for tag, label in scene.key]
     key_line = 1.3 * key_pt * PT_TO_MM
 
     def plan(with_box: bool, with_key: bool) -> tuple[float, dict[str, Any]] | None:
@@ -1639,7 +1881,7 @@ def _structure_panel(
     sg = _check_text(spacegroup, "spacegroup")
     _check_text(title, "title")
     _check_text(formula_box, "formula_box")
-    style = one_of(render_style, "render_style", ("vesta", "chimerax", "cpk"))
+    style = one_of(render_style, "render_style", ALL_RENDER_STYLES)
     rscale = as_float(radius_scale, "radius_scale", positive=True)
     brad = as_float(bond_radius, "bond_radius", minimum=0.0)
     rl = as_float(roll, "roll") if roll is not None else None
@@ -2013,7 +2255,7 @@ def crystal(
     elev: float | None = None,
     roll: float | None = None,
     perspective: float = 0.0,
-    render_style: RenderStyle = "vesta",
+    render_style: RenderStyle | None = None,
     radius_scale: float = 0.60,
     bond_radius: float = 0.115,
     atom_colors: dict[str, str] | None = None,
@@ -2048,11 +2290,13 @@ def crystal(
     volume, and per kind of coordination polyhedron its centre, coordination number, shape
     and mean centre-ligand distance.
     """
+    resolved_style = render_style if render_style is not None else _config_matter_pref("render_style", "vesta")
+    resolved_colors = atom_colors if atom_colors is not None else _config_matter_pref("atom_colors", None)
     return _structure_panel(
         "crystal", coords, symbols, cell=cell, spacegroup=spacegroup, bonds=bonds, dashed_bonds=dashed_bonds,
         polyhedra=polyhedra, ring_fills=ring_fills, pore_spheres=pore_spheres, azim=azim, elev=elev, roll=roll,
-        perspective=perspective, render_style=render_style, radius_scale=radius_scale, bond_radius=bond_radius,
-        atom_colors=atom_colors, ao_strength=ao_strength, shadow_strength=shadow_strength,
+        perspective=perspective, render_style=resolved_style, radius_scale=radius_scale, bond_radius=bond_radius,
+        atom_colors=resolved_colors, ao_strength=ao_strength, shadow_strength=shadow_strength,
         silhouette_strength=silhouette_strength, show_cell=show_cell, show_axes=show_axes,
         formula_box=formula_box, legend_items=legend_items, title=title, height_mm=height_mm,
         boundary=boundary, supercell_reps=supercell, zone_axis=zone_axis, legacy_default_view=(26.0, 18.0),
@@ -2082,7 +2326,7 @@ def molecule3d(
     elev: float | None = None,
     roll: float | None = None,
     perspective: float = 0.10,
-    render_style: RenderStyle = "chimerax",
+    render_style: RenderStyle | None = None,
     radius_scale: float = 0.56,
     bond_radius: float = 0.125,
     atom_colors: dict[str, str] | None = None,
@@ -2104,11 +2348,13 @@ def molecule3d(
 
     Facts: formula (Hill order), molar mass, species and atom count.
     """
+    resolved_style = render_style if render_style is not None else _config_matter_pref("render_style", "chimerax")
+    resolved_colors = atom_colors if atom_colors is not None else _config_matter_pref("atom_colors", None)
     return _structure_panel(
         "molecule3d", coords, symbols, cell=None, spacegroup=None, bonds=bonds, dashed_bonds=dashed_bonds,
         polyhedra=(), ring_fills=ring_fills, pore_spheres=pore_spheres, azim=azim, elev=elev, roll=roll,
-        perspective=perspective, render_style=render_style, radius_scale=radius_scale, bond_radius=bond_radius,
-        atom_colors=atom_colors, ao_strength=ao_strength, shadow_strength=shadow_strength,
+        perspective=perspective, render_style=resolved_style, radius_scale=radius_scale, bond_radius=bond_radius,
+        atom_colors=resolved_colors, ao_strength=ao_strength, shadow_strength=shadow_strength,
         silhouette_strength=silhouette_strength, show_cell=False, show_axes=False, formula_box=formula_box,
         legend_items=legend_items, title=title or None, height_mm=height_mm, boundary=False, supercell_reps=None,
         zone_axis=None, legacy_default_view=(28.0, 16.0),

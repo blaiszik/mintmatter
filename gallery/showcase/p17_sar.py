@@ -26,8 +26,8 @@ LEADS = [("MM-19", 7.90, 160.0, -0.18, 0.10), ("MM-41", 8.70, 128.0, -0.05, -0.1
 
 def lead() -> object:
     d = mm.build_oseltamivir_2d_data()
-    kw = {"highlight_regions": [([11, 12, 13, 14, 15, 16], "#0F766E", "hydrophobic group"),
-                                ([3, 17, 18, 19, 4, 21], "#B84A27", "H-bond donors and acceptors")]}  # fmt: skip
+    kw = {"highlight_regions": [([12, 13, 14, 15, 16], "#0F766E", "hydrophobic group"),
+                                ([17, 18, 19, 21], "#B84A27", "H-bond donors and acceptors")]}  # fmt: skip
     p = mm.molecule(d["atoms"], d["bonds"], **kw)
     m, n = fact(p, "molar_mass"), fact(p, "wedge_stereocentres")
     return mm.molecule(d["atoms"], d["bonds"], **kw, title=f"Lead MM-41: {m:.1f} g/mol, {n} stereocentres")

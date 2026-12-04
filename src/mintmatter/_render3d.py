@@ -24,7 +24,66 @@ import numpy as np
 from matplotlib.colors import to_rgb
 from PIL import Image, ImageFilter
 
-RenderStyle = Literal["vesta", "chimerax", "cpk"]
+RenderStyle = Literal[
+    "vesta",
+    "chimerax",
+    "cpk",
+    "ink",
+    "ink_wash",
+    "stipple",
+    "patent",
+    "risograph",
+    "starlight",
+]
+
+INK_STYLES: frozenset[str] = frozenset({"ink", "ink_wash", "stipple", "patent", "risograph"})
+LUMINOUS_STYLES: frozenset[str] = frozenset({"starlight"})
+ALL_RENDER_STYLES: tuple[str, ...] = (
+    "vesta",
+    "chimerax",
+    "cpk",
+    "ink",
+    "ink_wash",
+    "stipple",
+    "patent",
+    "risograph",
+    "starlight",
+)
+
+# Rich, deeply saturated celestial neon/starlight hues (high chroma so rims glow without washing white).
+_STARLIGHT_ELEMENTS: dict[str, str] = {
+    "H": "#D8EEFF",
+    "C": "#4CA8FF",
+    "C_top": "#18E2D0",
+    "N": "#00D8FF",
+    "O": "#FF3B6B",
+    "F": "#1AF08A",
+    "Cl": "#16E27E",
+    "Br": "#FF6A3D",
+    "I": "#B85CFF",
+    "S": "#FFC226",
+    "P": "#FF8C2E",
+    "Li": "#FFD23B",
+    "Na": "#A46CFF",
+    "K": "#9B5EFF",
+    "Mg": "#22E888",
+    "Ca": "#24DC82",
+    "Sr": "#1AE68C",
+    "Ba": "#20DC78",
+    "Ti": "#38B6FF",
+    "Fe": "#FF6638",
+    "Co": "#00E6D8",
+    "Ni": "#0CE69E",
+    "Cu": "#FF7842",
+    "Zn": "#4EA2FF",
+    "Ru": "#00DFD2",
+    "Pd": "#34B8FF",
+    "Pt": "#A2C8F8",
+    "Au": "#FFCA36",
+    "Ag": "#BFD8F8",
+    "Si": "#F0A83C",
+    "Pb": "#7CA4D8",
+}
 
 # Curated editorial CPK/VESTA palette (muted, publication-grade — never garish primaries)
 EDITORIAL_ELEMENTS: dict[str, tuple[str, float]] = {
@@ -135,7 +194,16 @@ def element_color_radius(
 
 def display_radii(symbols: Sequence[str], style: RenderStyle, radius_scale: float) -> np.ndarray:
     """Sphere radii in Å as :func:`render_structure_3d` draws them."""
-    factor = {"cpk": 1.48 / 0.58, "chimerax": 0.96 / 0.58}.get(style, 1.0)
+    factor = {
+        "cpk": 1.48 / 0.58,
+        "chimerax": 0.96 / 0.58,
+        "ink": 0.88 / 0.58,
+        "ink_wash": 0.94 / 0.58,
+        "stipple": 0.90 / 0.58,
+        "patent": 0.82 / 0.58,
+        "risograph": 0.94 / 0.58,
+        "starlight": 0.88 / 0.58,
+    }.get(style, 1.0)
     return np.asarray([element_color_radius(s)[1] * radius_scale * factor for s in symbols])
 
 
@@ -165,6 +233,333 @@ def rotation_matrix(azim_deg: float, elev_deg: float, roll_deg: float = 0.0) -> 
     rx = np.array([[1.0, 0.0, 0.0], [0.0, np.cos(el), -np.sin(el)], [0.0, np.sin(el), np.cos(el)]])
     ry_roll = np.array([[np.cos(rl), -np.sin(rl), 0.0], [np.sin(rl), np.cos(rl), 0.0], [0.0, 0.0, 1.0]])
     return (ry_roll @ rx @ rz).astype(np.float64)
+
+
+# Deterministic 8x8 Bayer matrix normalized to [0, 1) for flicker-free micro-stipple engraving.
+_BAYER8: np.ndarray = (
+    np.array(
+        [
+            [0, 48, 12, 60, 3, 51, 15, 63],
+            [32, 16, 44, 28, 35, 19, 47, 31],
+            [8, 56, 4, 52, 11, 59, 7, 55],
+            [40, 24, 36, 20, 43, 27, 39, 23],
+            [2, 50, 14, 62, 1, 49, 13, 61],
+            [34, 18, 46, 30, 33, 17, 45, 29],
+            [10, 58, 6, 54, 9, 57, 5, 53],
+            [42, 26, 38, 22, 41, 25, 37, 21],
+        ],
+        dtype=np.float32,
+    )
+    / 64.0
+)
+
+# Limited risograph soy-ink spot colors mapped smoothly from element RGB hues.
+_RISO_SPOTS: tuple[np.ndarray, ...] = (
+    np.array([0.90, 0.30, 0.22], dtype=np.float32),  # Fluorescent Vermilion (O, Fe, Br)
+    np.array([0.13, 0.56, 0.39], dtype=np.float32),  # Risograph Emerald (Sr, Ba, Mg, Cl, F)
+    np.array([0.04, 0.50, 0.56], dtype=np.float32),  # Risograph Teal (Co, Ni, Ru, Ti)
+    np.array([0.17, 0.39, 0.70], dtype=np.float32),  # Cornflower Blue (N, Zn, Pd)
+    np.array([0.91, 0.65, 0.16], dtype=np.float32),  # Sunflower Ochre (S, Li, Si, Au, P)
+    np.array([0.62, 0.34, 0.64], dtype=np.float32),  # Risograph Orchid (Mn, I, Na, K)
+    np.array([0.27, 0.30, 0.36], dtype=np.float32),  # Charcoal Ink (C, Pb, Pt)
+    np.array([0.95, 0.94, 0.91], dtype=np.float32),  # Paper White (H)
+)
+
+
+def _nearest_riso_spot(rgb: np.ndarray) -> np.ndarray:
+    """Snap an element RGB color to the closest archival risograph spot ink (preserving hue & value)."""
+    r, g, b = float(rgb[0]), float(rgb[1]), float(rgb[2])
+    sat = max(r, g, b) - min(r, g, b)
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    if sat < 0.12:
+        return _RISO_SPOTS[7] if lum > 0.72 else _RISO_SPOTS[6]
+    best = _RISO_SPOTS[0]
+    best_d = 1e9
+    for spot in _RISO_SPOTS[:6]:
+        # Weighted RGB + normalized chromaticity distance so distinct element hues never collapse
+        d_rgb = float(np.sum((rgb - spot) ** 2))
+        s_rgb = rgb / (float(np.linalg.norm(rgb)) + 1e-6)
+        s_spot = spot / (float(np.linalg.norm(spot)) + 1e-6)
+        d_hue = float(np.sum((s_rgb - s_spot) ** 2))
+        d = d_rgb + 1.4 * d_hue
+        if d < best_d:
+            best_d = d
+            best = spot
+    return best
+
+
+def _starlight_rgb(symbol: str, base_rgb: np.ndarray, custom_colors: dict[str, str] | None = None) -> np.ndarray:
+    """Return vivid celestial starlight RGB for an element on a dark midnight background."""
+    if custom_colors and symbol in custom_colors:
+        raw = np.asarray(to_rgb(custom_colors[symbol]), dtype=np.float32)
+        return np.clip(raw * 0.85 + 0.18, 0.0, 1.0)
+    hex_c = _STARLIGHT_ELEMENTS.get(symbol) or _STARLIGHT_ELEMENTS.get(_element_of(symbol))
+    if hex_c is not None:
+        return np.asarray(to_rgb(hex_c), dtype=np.float32)
+    # Lift arbitrary elements into luminous pastel-starlight range
+    mx = max(float(np.max(base_rgb)), 1e-4)
+    lifted = np.clip((base_rgb / mx) * 0.78 + 0.22, 0.0, 1.0)
+    return lifted.astype(np.float32)
+
+
+def _shade_starlight_surface(
+    nx: np.ndarray,
+    ny: np.ndarray,
+    nz: np.ndarray,
+    glow_rgb: np.ndarray,
+    *,
+    key_dir: np.ndarray,
+    bg_rgb: np.ndarray,
+    is_cylinder: bool = False,
+) -> np.ndarray:
+    """High-contrast glowing-ink / obsidian-starlight shader: dark jewel core + razor-bright neon rim."""
+    ndotl = np.clip(nx * key_dir[0] + ny * key_dir[1] + nz * key_dir[2], 0.0, 1.0)
+    hx, hy, hz = key_dir[0], key_dir[1], key_dir[2] + 1.0
+    hlen = float(np.sqrt(hx * hx + hy * hy + hz * hz))
+    ndoth = np.clip((nx * hx + ny * hy + nz * hz) / hlen, 0.0, 1.0)
+    nz_c = np.clip(nz, 0.0, 1.0)
+
+    if is_cylinder:
+        # Slender glowing-ink filament: dark edges, saturated luminous sheath, razor-thin bright spine
+        sheath = (nz_c ** 1.8)[:, None]
+        core_line = (nz_c ** 7.5)[:, None]
+        base = bg_rgb[None, :] * 0.80 + glow_rgb[None, :] * (0.14 + 0.76 * sheath)
+        white_core = np.array([0.94, 0.98, 1.0], dtype=np.float32)[None, :]
+        return np.clip(base + white_core * (0.48 * core_line), 0.0, 1.0)
+
+    # Deep velvety midnight-glass core so saturated colors NEVER wash out to white!
+    # Lighting gently tints the upper-left jewel face while keeping the interior rich and dark.
+    jewel_body = bg_rgb[None, :] * 0.85 + glow_rgb[None, :] * (0.09 + 0.28 * (ndotl[:, None] ** 1.35))
+    # Razor-crisp, deeply saturated glowing Fresnel rim contour (evokes 2D glowing ink in 3D!)
+    fresnel_outer = ((1.0 - nz_c) ** 2.6)[:, None]
+    fresnel_razor = ((1.0 - nz_c) ** 5.5)[:, None]
+    # Tight pinpoint incandescent starlight catchlight (never a fat white blotch!)
+    star_pinpoint = (ndoth ** 56.0)[:, None]
+    star_halo = (ndoth ** 14.0)[:, None]
+    white_star = np.array([0.96, 0.99, 1.0], dtype=np.float32)[None, :]
+    lit = (
+        jewel_body
+        + glow_rgb[None, :] * (0.92 * fresnel_outer + 0.28 * star_halo)
+        + white_star * (0.52 * fresnel_razor + 0.85 * star_pinpoint)
+    )
+    return np.clip(lit, 0.0, 1.0)
+
+
+def _add_starlight_bloom_and_glints(
+    rgb: np.ndarray,
+    obj_mask: np.ndarray,
+    scr_pts: np.ndarray,
+    scr_radii: np.ndarray,
+    glow_rgbs: Sequence[np.ndarray],
+    zbuf: np.ndarray,
+    *,
+    bg_rgb: np.ndarray,
+    px_scale: float,
+    ss: int,
+) -> None:
+    """Add crisp, hue-preserving optical glow bloom and delicate 4-point star diffraction glints."""
+    H, W = obj_mask.shape
+    # 1. Extract ONLY high-intensity luminous rims/filaments so dark cores stay rich & velvety
+    emit = np.clip(rgb - bg_rgb[None, None, :], 0.0, 1.0)
+    lum = 0.299 * emit[..., 0] + 0.587 * emit[..., 1] + 0.114 * emit[..., 2]
+    bright = emit * np.clip((lum - 0.34) / 0.52, 0.0, 1.0)[..., None]
+
+    scale_b = max(1, math.ceil(math.sqrt((W * H) / 360_000.0)))
+    small_u8 = (np.clip(bright[::scale_b, ::scale_b], 0.0, 1.0) * 255.0).astype(np.uint8)
+    pil_small = Image.fromarray(small_u8, mode="RGB")
+
+    r_tight = max(1.1, 2.8 * px_scale / scale_b)
+    r_wide = max(3.2, 11.0 * px_scale / scale_b)
+    bloom_tight = np.asarray(
+        pil_small.filter(ImageFilter.GaussianBlur(radius=r_tight)).resize((W, H), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+    bloom_wide = np.asarray(
+        pil_small.filter(ImageFilter.GaussianBlur(radius=r_wide)).resize((W, H), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+
+    # Restrained bloom: bathes the dark midnight space around rims/bonds without washing out sphere interiors!
+    outside_w = np.where(obj_mask, 0.42, 1.0)[..., None].astype(np.float32)
+    rgb += (0.34 * bloom_tight + 0.30 * bloom_wide) * outside_w
+
+    # 2. Delicate 4-point astronomical diffraction star glints on brightest unoccluded foreground catchlights
+    order = np.argsort(-scr_pts[:, 2])
+    glint_count = 0
+    max_glints = min(8, max(3, len(scr_pts) // 4))
+    for idx in order:
+        if glint_count >= max_glints:
+            break
+        sx, sy, sz = float(scr_pts[idx, 0]), float(scr_pts[idx, 1]), float(scr_pts[idx, 2])
+        sr = float(scr_radii[idx])
+        if sr < 4.5 * ss:
+            continue
+        ix, iy = round(sx), round(sy)
+        if not (0 <= ix < W and 0 <= iy < H):
+            continue
+        if zbuf[iy, ix] > sz + sr * 1.15:
+            continue
+        glint_count += 1
+        # Exact specular highlight location on sphere surface (matches key_dir [-0.42, -0.52, 0.74])
+        gx = sx - 0.22 * sr
+        gy = sy - 0.27 * sr
+        arm = max(6.0 * ss, min(sr * 1.45, 24.0 * px_scale))
+        x0 = max(0, math.floor(gx - arm - 1))
+        x1 = min(W - 1, math.ceil(gx + arm + 1))
+        y0 = max(0, math.floor(gy - arm - 1))
+        y1 = min(H - 1, math.ceil(gy + arm + 1))
+        if x1 < x0 or y1 < y0:
+            continue
+        yy, xx = np.mgrid[y0 : y1 + 1, x0 : x1 + 1]
+        dx = xx.astype(np.float32) - gx
+        dy = yy.astype(np.float32) - gy
+        adx = np.abs(dx)
+        ady = np.abs(dy)
+        w_sp = max(0.65 * ss, 0.78 * px_scale)
+        sp_h = np.exp(-ady / w_sp) * np.exp(-adx / (arm * 0.44))
+        sp_v = np.exp(-adx / w_sp) * np.exp(-ady / (arm * 0.44))
+        core = np.exp(-(dx * dx + dy * dy) / max(2.0 * (w_sp * 1.3) ** 2, 1.0))
+        intensity = np.clip(0.85 * np.maximum(sp_h, sp_v) + 0.65 * core, 0.0, 0.96)[..., None]
+        g_col = (0.76 * np.array([1.0, 0.99, 1.0], dtype=np.float32) + 0.24 * glow_rgbs[idx])[None, None, :]
+        rgb[y0 : y1 + 1, x0 : x1 + 1] += intensity * g_col * 0.85
+
+    np.clip(rgb, 0.0, 1.0, out=rgb)
+
+
+def _shade_ink_surface(
+    style: str,
+    nx: np.ndarray,
+    ny: np.ndarray,
+    nz: np.ndarray,
+    px_x: np.ndarray,
+    px_y: np.ndarray,
+    base_rgb: np.ndarray,
+    *,
+    key_dir: np.ndarray,
+    paper_rgb: np.ndarray,
+    ink_rgb: np.ndarray,
+    ss: int,
+    px_scale: float,
+    is_cylinder: bool = False,
+    cyl_d: np.ndarray | None = None,
+) -> np.ndarray:
+    """Crisp ink-pen-on-paper surface shaders (``ink``, ``ink_wash``, ``stipple``, ``patent``, ``risograph``)."""
+    ndotl = np.clip(nx * key_dir[0] + ny * key_dir[1] + nz * key_dir[2], 0.0, 1.0)
+    hx, hy, hz = key_dir[0], key_dir[1], key_dir[2] + 1.0
+    hlen = float(np.sqrt(hx * hx + hy * hy + hz * hz))
+    ndoth = np.clip((nx * hx + ny * hy + nz * hz) / hlen, 0.0, 1.0)
+    elem_lum = float(0.299 * base_rgb[0] + 0.587 * base_rgb[1] + 0.114 * base_rgb[2])
+
+    if style == "ink":
+        # Technical pen (Rapidograph) on smooth archival paper: subtle paper-tinted fill +
+        # unmistakably crisp, legible directional ink hatching in shadow + cross-hatching in deep core.
+        tint_w = 0.12 if is_cylinder else (0.04 if elem_lum > 0.85 else 0.20)
+        surface = paper_rgb[None, :] * (1.0 - tint_w) + base_rgb[None, :] * tint_w
+        # Clean crisp paper highlight crescent on spheres
+        if not is_cylinder:
+            hi = np.clip((ndoth - 0.85) / 0.05, 0.0, 1.0)[:, None]
+            surface = surface * (1.0 - 0.90 * hi) + paper_rgb[None, :] * (0.90 * hi)
+
+        pitch = max(5.6 * ss, 6.4 * px_scale)
+        # Primary diagonal hatching (-38°) — clearly visible individual Rapidograph strokes!
+        u1 = (px_x * 0.788 - px_y * 0.616) / pitch
+        d1 = np.abs(u1 - np.rint(u1))
+        # Modulate hatch density by shadow intensity (and subtly by darker element identity)
+        tone_bias = 0.0 if is_cylinder else (0.14 * (1.0 - elem_lum))
+        sh1 = np.clip((0.54 + tone_bias - ndotl) / 0.18, 0.0, 1.0)
+        half_w1 = 0.23 * (0.45 + 0.55 * sh1)
+        hatch1 = np.clip((half_w1 - d1) / 0.055 + 0.5, 0.0, 1.0) * (sh1 > 0.08)
+
+        # Secondary cross-hatching (+44°) in deeper shadow core
+        u2 = (px_x * 0.719 + px_y * 0.695) / (pitch * 1.06)
+        d2 = np.abs(u2 - np.rint(u2))
+        sh2 = np.clip((0.26 + 0.65 * tone_bias - ndotl) / 0.15, 0.0, 1.0)
+        half_w2 = 0.21 * (0.45 + 0.55 * sh2)
+        hatch2 = np.clip((half_w2 - d2) / 0.055 + 0.5, 0.0, 1.0) * (sh2 > 0.10)
+
+        # Subtle ink contour accent right inside the limb for pen-drawn volume
+        rim_ink = np.clip((0.20 - nz) / 0.09, 0.0, 1.0) * (0.28 if is_cylinder else 0.36)
+        ink_cov = np.clip(np.maximum(np.maximum(hatch1, hatch2 * 0.94), rim_ink), 0.0, 0.96)[:, None]
+        return np.clip(surface * (1.0 - ink_cov) + ink_rgb[None, :] * ink_cov, 0.0, 1.0)
+
+    if style == "ink_wash":
+        # David Goodsell / Ligne Claire: matte archival watercolor wash + crisp 2-tone cel shadow
+        # plus subtle warm-paper rim highlight for clean depth readability.
+        wash = base_rgb * 0.80 + paper_rgb * 0.20
+        shadow_t = np.clip((0.40 - ndotl) / 0.042, 0.0, 1.0)[:, None]
+        cool_shadow = np.clip(wash * np.array([0.73, 0.75, 0.81], dtype=np.float32), 0.0, 1.0)
+        lit = wash[None, :] * (1.0 - shadow_t) + cool_shadow[None, :] * shadow_t
+        if not is_cylinder:
+            # Crisp flat watercolor dry-brush highlight crescent
+            hi_t = np.clip((ndoth - 0.89) / 0.025, 0.0, 1.0)[:, None]
+            hi_col = wash * 0.42 + paper_rgb * 0.58
+            lit = lit * (1.0 - hi_t) + hi_col[None, :] * hi_t
+        return np.clip(lit, 0.0, 1.0)
+
+    if style == "stipple":
+        # 19th-century botanical / mineralogy pen-and-ink stipple engraving (flicker-free Bayer dots).
+        cell = max(2.2 * ss, 2.5 * px_scale)
+        gx = np.floor(px_x / cell).astype(np.int32)
+        gy = np.floor(px_y / cell).astype(np.int32)
+        fx = (px_x / cell) - gx - 0.5
+        fy = (px_y / cell) - gy - 0.5
+        dist_dot = np.sqrt(fx * fx + fy * fy)
+        thresh = _BAYER8[gy & 7, gx & 7]
+        # Darkness drives dot probability; heavier/darker elements get slightly richer tone.
+        elem_tone = 0.0 if is_cylinder else (0.14 * (1.0 - elem_lum))
+        darkness = np.clip(1.0 - (0.08 + 0.96 * ndotl) + elem_tone, 0.0, 0.96)
+        # Keep pure paper specular highlight completely dot-free
+        if not is_cylinder:
+            darkness = np.where(ndoth > 0.88, 0.0, darkness)
+        # Anti-aliased crisp circular ink dots at active cells
+        dot_on = darkness > thresh
+        dot_rad = np.clip(0.30 + 0.16 * darkness, 0.24, 0.46)
+        dot_cov = np.where(dot_on, np.clip((dot_rad - dist_dot) / 0.12 + 0.5, 0.0, 1.0), 0.0)
+        # Tiny rim darkening for clean spherical edge
+        rim = np.clip((0.18 - nz) / 0.08, 0.0, 1.0) * 0.45
+        cov = np.clip(np.maximum(dot_cov, rim), 0.0, 0.96)[:, None]
+        return np.clip(paper_rgb[None, :] * (1.0 - cov) + ink_rgb[None, :] * cov, 0.0, 1.0)
+
+    if style == "patent":
+        # Pure monochrome USPTO technical patent drawing: white body + crisp parallel ruling lines
+        # on shaded bands (concentric/meridian iso-contours on spheres, axial rules on bonds).
+        if is_cylinder and cyl_d is not None:
+            shade_side = np.clip(-cyl_d, 0.0, 1.0)
+            rule_phase = shade_side * 4.5
+            d_rule = np.abs(rule_phase - np.rint(rule_phase))
+            in_band = (cyl_d < -0.18) & (cyl_d > -0.88) & (ndotl < 0.62)
+            cov = np.where(in_band, np.clip((0.16 - d_rule) / 0.08 + 0.5, 0.0, 1.0), 0.0)[:, None]
+            return np.clip(paper_rgb[None, :] * (1.0 - cov) + ink_rgb[None, :] * cov, 0.0, 1.0)
+
+        # Curved latitude-like patent shading arcs; subtle element-density modulation keeps species legible
+        pitch = max(4.2 * ss, 4.8 * px_scale)
+        arc_coord = (px_x * 0.72 - px_y * 0.69) / pitch
+        d_arc = np.abs(arc_coord - np.rint(arc_coord))
+        elem_bias = 0.09 * (1.0 - elem_lum)
+        sh = np.clip((0.46 + elem_bias - ndotl) / 0.24, 0.0, 1.0)
+        line_w = 0.21 * (0.52 + 0.48 * sh)
+        arc_cov = np.clip((line_w - d_arc) / 0.055 + 0.5, 0.0, 1.0) * (ndotl < (0.44 + elem_bias))
+        crescent = np.clip((0.14 - ndotl) / 0.05, 0.0, 1.0) * 0.38
+        cov = np.clip(np.maximum(arc_cov, crescent), 0.0, 0.96)[:, None]
+        return np.clip(paper_rgb[None, :] * (1.0 - cov) + ink_rgb[None, :] * cov, 0.0, 1.0)
+
+    # style == "risograph": limited flat archival spot-ink palette + fine riso halftone in shadows
+    spot = _nearest_riso_spot(base_rgb)
+    # Matte soy-ink tint over warm cream paper
+    base_riso = spot * 0.84 + paper_rgb * 0.16
+    shadow_t = np.clip((0.36 - ndotl) / 0.05, 0.0, 1.0)
+    # Subtle risograph halftone stipple inside the shadow crescent
+    cell = max(2.8 * ss, 3.0 * px_scale)
+    gx = (np.floor(px_x / cell).astype(np.int32)) & 7
+    gy = (np.floor(px_y / cell).astype(np.int32)) & 7
+    halftone = ((0.55 * shadow_t) > _BAYER8[gy, gx]).astype(np.float32) * 0.28 * shadow_t
+    deep_riso = np.clip(base_riso * 0.76, 0.0, 1.0)
+    lit = base_riso[None, :] * (1.0 - 0.55 * shadow_t[:, None]) + deep_riso[None, :] * (0.55 * shadow_t[:, None])
+    lit = lit * (1.0 - halftone[:, None]) + ink_rgb[None, :] * halftone[:, None]
+    if not is_cylinder:
+        hi = np.clip((ndoth - 0.90) / 0.03, 0.0, 1.0)[:, None]
+        lit = lit * (1.0 - 0.65 * hi) + paper_rgb[None, :] * (0.65 * hi)
+    return np.clip(lit, 0.0, 1.0)
 
 
 def _shade_normals(
@@ -388,6 +783,11 @@ def _rasterize_cylinder(
     spec_pow: float,
     spec_str: float,
     amb: float,
+    style: str = "vesta",
+    paper_rgb: np.ndarray | None = None,
+    ink_rgb: np.ndarray | None = None,
+    ss: int = 2,
+    px_scale: float = 1.0,
 ) -> None:
     """Rasterize one exact 3D shaded cylinder into ``(img, zbuf, obj_mask)``."""
     H, W = zbuf.shape
@@ -443,14 +843,58 @@ def _rasterize_cylinder(
     else:
         c_vis = np.broadcast_to(np.array([0.62, 0.66, 0.71], dtype=np.float32), (nx.size, 3))
 
-    ndotl_k = np.clip(nx * key_dir[0] + ny * key_dir[1] + nz * key_dir[2], 0.0, 1.0)
-    ndotl_f = np.clip(nx * fill_dir[0] + ny * fill_dir[1] + nz * fill_dir[2], 0.0, 1.0)
-    hx, hy, hz = key_dir[0], key_dir[1], key_dir[2] + 1.0
-    hlen = np.sqrt(hx * hx + hy * hy + hz * hz)
-    ndoth = np.clip((nx * hx + ny * hy + nz * hz) / hlen, 0.0, 1.0)
-    spec = (ndoth ** (spec_pow * 0.75)) * (spec_str * 0.85)
-    diff = amb + 0.66 * ndotl_k + 0.18 * ndotl_f
-    shaded = np.clip(c_vis * diff[:, None] + spec[:, None], 0.0, 1.0)
+    if style in LUMINOUS_STYLES and paper_rgb is not None:
+        if dual_color and fixed_rgb is None:
+            tt = t[vis]
+            w_b = np.clip((tt - 0.45) / 0.10, 0.0, 1.0).astype(np.float32)[:, None]
+            c_mix = rgb_a[None, :] * (1.0 - w_b) + rgb_b[None, :] * w_b
+            nz_c = np.clip(nz, 0.0, 1.0)
+            sheath = (nz_c ** 1.8)[:, None]
+            core_line = (nz_c ** 7.5)[:, None]
+            white_core = np.array([0.94, 0.98, 1.0], dtype=np.float32)[None, :]
+            shaded = np.clip(paper_rgb[None, :] * 0.80 + c_mix * (0.14 + 0.76 * sheath) + white_core * (0.48 * core_line), 0.0, 1.0)
+        else:
+            c_base = fixed_rgb if fixed_rgb is not None else (0.5 * (rgb_a + rgb_b))
+            shaded = _shade_starlight_surface(
+                nx, ny, nz, c_base, key_dir=key_dir, bg_rgb=paper_rgb, is_cylinder=True,
+            )
+    elif style in INK_STYLES and paper_rgb is not None and ink_rgb is not None:
+        # Blend per-pixel cylinder color into the ink shader (use mean/half RGB for dual bonds)
+        xx_v = xx[vis].astype(np.float32)
+        yy_v = yy[vis].astype(np.float32)
+        if dual_color and fixed_rgb is None and style in ("ink_wash", "risograph"):
+            tt = t[vis]
+            half_a = tt < 0.5
+            shaded = np.empty((nx.size, 3), dtype=np.float32)
+            if np.any(half_a):
+                shaded[half_a] = _shade_ink_surface(
+                    style, nx[half_a], ny[half_a], nz[half_a], xx_v[half_a], yy_v[half_a], rgb_a,
+                    key_dir=key_dir, paper_rgb=paper_rgb, ink_rgb=ink_rgb, ss=ss, px_scale=px_scale,
+                    is_cylinder=True, cyl_d=dd[half_a],
+                )
+            half_b = ~half_a
+            if np.any(half_b):
+                shaded[half_b] = _shade_ink_surface(
+                    style, nx[half_b], ny[half_b], nz[half_b], xx_v[half_b], yy_v[half_b], rgb_b,
+                    key_dir=key_dir, paper_rgb=paper_rgb, ink_rgb=ink_rgb, ss=ss, px_scale=px_scale,
+                    is_cylinder=True, cyl_d=dd[half_b],
+                )
+        else:
+            c_base = fixed_rgb if fixed_rgb is not None else (0.5 * (rgb_a + rgb_b))
+            shaded = _shade_ink_surface(
+                style, nx, ny, nz, xx_v, yy_v, c_base,
+                key_dir=key_dir, paper_rgb=paper_rgb, ink_rgb=ink_rgb, ss=ss, px_scale=px_scale,
+                is_cylinder=True, cyl_d=dd,
+            )
+    else:
+        ndotl_k = np.clip(nx * key_dir[0] + ny * key_dir[1] + nz * key_dir[2], 0.0, 1.0)
+        ndotl_f = np.clip(nx * fill_dir[0] + ny * fill_dir[1] + nz * fill_dir[2], 0.0, 1.0)
+        hx, hy, hz = key_dir[0], key_dir[1], key_dir[2] + 1.0
+        hlen = np.sqrt(hx * hx + hy * hy + hz * hz)
+        ndoth = np.clip((nx * hx + ny * hy + nz * hz) / hlen, 0.0, 1.0)
+        spec = (ndoth ** (spec_pow * 0.75)) * (spec_str * 0.85)
+        diff = amb + 0.66 * ndotl_k + 0.18 * ndotl_f
+        shaded = np.clip(c_vis * diff[:, None] + spec[:, None], 0.0, 1.0)
 
     zb_slice[vis] = z_pix[vis]
     obj_mask[y0 : y1 + 1, x0 : x1 + 1][vis] = True
@@ -467,10 +911,13 @@ def _compute_directional_shadow(
     key_dir: np.ndarray,
     strength: float,
     res: float = 1.0,
+    fixed_light_radius: float | None = None,
 ) -> np.ndarray:
     """Fast directional shadow map in screen-key space for soft inter-atom/inter-layer cast shadows.
 
     ``res`` is the image size relative to the 1440 px the constants were tuned at.
+    When ``fixed_light_radius`` is supplied (turntable animations), the shadow frustum
+    stays locked to the rotation-invariant bounding sphere so cast shadows never shimmer.
     """
     if strength <= 0.0 or not np.any(obj_mask):
         return np.ones_like(zbuf, dtype=np.float32)
@@ -485,17 +932,23 @@ def _compute_directional_shadow(
     ly = np.cross(lz, lx)
 
     # Project all atom centers into light space
-    cx0, cy0, cz0 = 0.5 * W, 0.5 * H, float(np.mean(scr_pts[:, 2]))
+    cx0, cy0 = 0.5 * W, 0.5 * H
+    cz0 = 0.0 if fixed_light_radius is not None else float(np.mean(scr_pts[:, 2]))
     rel_atoms = scr_pts - np.array([cx0, cy0, cz0])
     ax_l = rel_atoms @ lx
     ay_l = rel_atoms @ ly
     az_l = rel_atoms @ lz
 
-    S = 220
-    lmin_x = float(np.min(ax_l - scr_radii)) - 12.0
-    lmax_x = float(np.max(ax_l + scr_radii)) + 12.0
-    lmin_y = float(np.min(ay_l - scr_radii)) - 12.0
-    lmax_y = float(np.max(ay_l + scr_radii)) + 12.0
+    S = 360 if fixed_light_radius is not None else 220
+    if fixed_light_radius is not None:
+        r_l = float(fixed_light_radius) + 12.0
+        lmin_x, lmax_x = -r_l, r_l
+        lmin_y, lmax_y = -r_l, r_l
+    else:
+        lmin_x = float(np.min(ax_l - scr_radii)) - 12.0
+        lmax_x = float(np.max(ax_l + scr_radii)) + 12.0
+        lmin_y = float(np.min(ay_l - scr_radii)) - 12.0
+        lmax_y = float(np.max(ay_l + scr_radii)) + 12.0
     lspan = max(lmax_x - lmin_x, lmax_y - lmin_y, 1.0)
     lscale = (S - 12) / lspan
 
@@ -625,6 +1078,8 @@ def render_structure_3d(
     dash_px: tuple[float, float, float] | None = None,
     min_bond_px: float = 1.6,
     outward_faces: bool = False,
+    fixed_bounds: bool = False,
+    bound_radius: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Render a structure into an RGB uint8 image of ``size_px`` (``n`` or ``(width, height)``).
 
@@ -656,8 +1111,42 @@ def render_structure_3d(
     rot_pts = (pts - center) @ rot.T
     rot_geom = (geom_cat - center) @ rot.T
 
+    is_ink = style in INK_STYLES
+    is_luminous = style in LUMINOUS_STYLES
+    rgbs: list[np.ndarray] = []
+    radii: list[float] = []
+    is_metal: list[bool] = []
+    style_rad_factor = {
+        "cpk": 1.48 / 0.58,
+        "chimerax": 0.96 / 0.58,
+        "ink": 0.88 / 0.58,
+        "ink_wash": 0.94 / 0.58,
+        "stipple": 0.90 / 0.58,
+        "patent": 0.82 / 0.58,
+        "risograph": 0.94 / 0.58,
+        "starlight": 0.88 / 0.58,
+    }.get(style, 1.0)
+    for sym in symbols:
+        c, r = element_color_radius(sym, atom_colors, dark=dark or is_luminous)
+        rgbs.append(_starlight_rgb(sym, c, atom_colors) if is_luminous else c)
+        is_metal.append(sym in METALLIC_ELEMENTS)
+        radii.append(r * radius_scale * style_rad_factor)
+    radii_arr = np.asarray(radii, dtype=np.float64)
+
+    # Rotation-invariant bounding sphere radius when fixed_bounds=True (zero camera/depth/shadow flicker).
+    if fixed_bounds or bound_radius is not None:
+        if bound_radius is not None:
+            b_rad = max(float(bound_radius), 1.0)
+        else:
+            atom_d = float(np.max(np.linalg.norm(pts - center, axis=1) + radii_arr))
+            geom_d = float(np.max(np.linalg.norm(geom_cat - center, axis=1)))
+            b_rad = max(atom_d, geom_d, 1.0)
+        max_extent = b_rad
+    else:
+        b_rad = None
+        max_extent = max(float(np.max(np.abs(rot_geom))), 1.0)
+
     # Subtle perspective foreshortening if requested (cinematic ChimeraX feel)
-    max_extent = max(float(np.max(np.abs(rot_geom))), 1.0)
     cam_dist = max_extent / max(perspective, 1e-4) if perspective > 1e-4 else 0.0
 
     def _persp_factor(z_val: np.ndarray | float) -> np.ndarray | float:
@@ -665,33 +1154,26 @@ def render_structure_3d(
             return 1.0
         return cam_dist / np.maximum(cam_dist - z_val, 0.35 * cam_dist)
 
-    rgbs: list[np.ndarray] = []
-    radii: list[float] = []
-    is_metal: list[bool] = []
-    for sym in symbols:
-        c, r = element_color_radius(sym, atom_colors, dark=dark)
-        rgbs.append(c)
-        is_metal.append(sym in METALLIC_ELEMENTS)
-        if style == "cpk":
-            radii.append(r * 1.48 * radius_scale / 0.58)
-        elif style == "chimerax":
-            radii.append(r * 0.96 * radius_scale / 0.58)
-        else:
-            radii.append(r * radius_scale)
-    radii_arr = np.asarray(radii, dtype=np.float64)
-
     pf_pts = _persp_factor(rot_pts[:, 2])
     pf_geom = _persp_factor(rot_geom[:, 2])
     proj_pts_x = rot_pts[:, 0] * pf_pts
     proj_pts_y = rot_pts[:, 1] * pf_pts
     proj_rad = radii_arr * pf_pts
 
-    xmin = min(float(np.min(proj_pts_x - proj_rad)), float(np.min(rot_geom[:, 0] * pf_geom)))
-    xmax = max(float(np.max(proj_pts_x + proj_rad)), float(np.max(rot_geom[:, 0] * pf_geom)))
-    ymin = min(float(np.min(proj_pts_y - proj_rad)), float(np.min(rot_geom[:, 1] * pf_geom)))
-    ymax = max(float(np.max(proj_pts_y + proj_rad)), float(np.max(rot_geom[:, 1] * pf_geom)))
-    zmin = float(np.min(rot_pts[:, 2] - radii_arr))
-    zmax = float(np.max(rot_pts[:, 2] + radii_arr))
+    if b_rad is not None:
+        # Perspective front-hemisphere expansion factor for the locked bounding sphere
+        pf_max = float(_persp_factor(b_rad))
+        eff_r = b_rad * pf_max
+        xmin, xmax = -eff_r, eff_r
+        ymin, ymax = -eff_r, eff_r
+        zmin, zmax = -b_rad, b_rad
+    else:
+        xmin = min(float(np.min(proj_pts_x - proj_rad)), float(np.min(rot_geom[:, 0] * pf_geom)))
+        xmax = max(float(np.max(proj_pts_x + proj_rad)), float(np.max(rot_geom[:, 0] * pf_geom)))
+        ymin = min(float(np.min(proj_pts_y - proj_rad)), float(np.min(rot_geom[:, 1] * pf_geom)))
+        ymax = max(float(np.max(proj_pts_y + proj_rad)), float(np.max(rot_geom[:, 1] * pf_geom)))
+        zmin = float(np.min(rot_pts[:, 2] - radii_arr))
+        zmax = float(np.max(rot_pts[:, 2] + radii_arr))
 
     W = out_w * ss
     H = out_h * ss
@@ -714,7 +1196,19 @@ def render_structure_3d(
     scr_span_z = max(scr_zmax - scr_zmin, 1.0)
 
     bg_rgb = np.asarray(to_rgb(bg_hex), dtype=np.float32)
+    if is_luminous:
+        # Ensure luminous starlight always glows against deep celestial midnight if a light ground was passed
+        bg_lum = float(0.299 * bg_rgb[0] + 0.587 * bg_rgb[1] + 0.114 * bg_rgb[2])
+        if bg_lum > 0.25:
+            bg_rgb = np.asarray(to_rgb("#080C18"), dtype=np.float32)
     ink_rgb = np.asarray(to_rgb(ink_hex), dtype=np.float32)
+    if style == "risograph" and not dark:
+        ink_rgb = np.asarray(to_rgb("#1B2440"), dtype=np.float32)
+    elif is_ink and not dark:
+        ink_rgb = np.asarray(to_rgb("#141619"), dtype=np.float32)
+    elif is_luminous:
+        ink_rgb = np.asarray(to_rgb("#9AE8FF"), dtype=np.float32)
+    paper_rgb = bg_rgb if (not dark or is_luminous) else np.asarray(to_rgb("#1B2228"), dtype=np.float32)
     img = np.zeros((H, W, 4), dtype=np.float32)
     img[..., :3] = bg_rgb[None, None, :]
     img[..., 3] = 0.0
@@ -733,12 +1227,16 @@ def render_structure_3d(
     else:  # vesta glossy
         spec_pow, spec_str, amb, rim = 52.0, 0.48, 0.26, 0.19
 
-    if ground_shadow and not dark:
+    if ground_shadow and not dark and not is_ink and not is_luminous:
         # A soft contact shadow under the structure; only the rows it reaches are touched.
         short = float(min(W, H))
         sh_cx = 0.5 * W
-        sh_cy = min(H - 0.055 * short, float(np.max(scr_pts[:, 1] + scr_radii)) + 0.042 * short)
-        sh_rx = max(0.24 * min(W, 1.6 * H), 0.46 * (float(np.max(scr_pts[:, 0] + scr_radii)) - float(np.min(scr_pts[:, 0] - scr_radii))))
+        if b_rad is not None:
+            sh_cy = min(H - 0.055 * short, 0.5 * H + b_rad * scale * 0.92 + 0.032 * short)
+            sh_rx = max(0.24 * min(W, 1.6 * H), 0.76 * b_rad * scale)
+        else:
+            sh_cy = min(H - 0.055 * short, float(np.max(scr_pts[:, 1] + scr_radii)) + 0.042 * short)
+            sh_rx = max(0.24 * min(W, 1.6 * H), 0.46 * (float(np.max(scr_pts[:, 0] + scr_radii)) - float(np.min(scr_pts[:, 0] - scr_radii))))
         sh_ry = 0.046 * short
         reach = sh_ry * 1.6  # exp(-2.4 d^2) * 0.095 < 0.2/255 beyond this
         r0, r1 = max(0, int(sh_cy - reach)), min(H, int(sh_cy + reach) + 1)
@@ -778,19 +1276,46 @@ def render_structure_3d(
         if not np.any(vis):
             continue
 
-        shaded = _shade_normals(
-            dx[vis].astype(np.float32),
-            dy[vis].astype(np.float32),
-            nz[vis].astype(np.float32),
-            rgbs[idx],
-            key_dir=key_dir,
-            fill_dir=fill_dir,
-            spec_power=spec_pow,
-            spec_strength=spec_str,
-            ambient=amb,
-            rim_strength=rim,
-            metallic=is_metal[idx],
-        )
+        if is_luminous:
+            shaded = _shade_starlight_surface(
+                dx[vis].astype(np.float32),
+                dy[vis].astype(np.float32),
+                nz[vis].astype(np.float32),
+                rgbs[idx],
+                key_dir=key_dir,
+                bg_rgb=bg_rgb,
+                is_cylinder=False,
+            )
+        elif is_ink:
+            shaded = _shade_ink_surface(
+                style,
+                dx[vis].astype(np.float32),
+                dy[vis].astype(np.float32),
+                nz[vis].astype(np.float32),
+                xx[vis].astype(np.float32),
+                yy[vis].astype(np.float32),
+                rgbs[idx],
+                key_dir=key_dir,
+                paper_rgb=paper_rgb,
+                ink_rgb=ink_rgb,
+                ss=ss,
+                px_scale=px,
+                is_cylinder=False,
+            )
+        else:
+            shaded = _shade_normals(
+                dx[vis].astype(np.float32),
+                dy[vis].astype(np.float32),
+                nz[vis].astype(np.float32),
+                rgbs[idx],
+                key_dir=key_dir,
+                fill_dir=fill_dir,
+                spec_power=spec_pow,
+                spec_strength=spec_str,
+                ambient=amb,
+                rim_strength=rim,
+                metallic=is_metal[idx],
+            )
         zb_slice[vis] = z_pix[vis]
         obj_mask[y0 : y1 + 1, x0 : x1 + 1][vis] = True
         patch = img[y0 : y1 + 1, x0 : x1 + 1]
@@ -798,7 +1323,7 @@ def render_structure_3d(
         patch[vis, 3] = 1.0
 
     # 2. Rasterize 3D shaded bond cylinders (single or parallel twin double bonds)
-    b_rad_px = max(min_bond_px * ss, bond_radius * scale)
+    b_rad_px = max(min_bond_px * ss, bond_radius * scale * (0.72 if is_luminous else 1.0))
     fixed_bond_rgb = np.asarray(to_rgb(bond_color), dtype=np.float32) if bond_color else None
     if style != "cpk":
         for bond_item in bonds:
@@ -820,6 +1345,7 @@ def render_structure_3d(
                         rgbs[i], rgbs[j],
                         dual_color=dual_color_bonds, fixed_rgb=fixed_bond_rgb,
                         key_dir=key_dir, fill_dir=fill_dir, spec_pow=spec_pow, spec_str=spec_str, amb=amb,
+                        style=style, paper_rgb=paper_rgb, ink_rgb=ink_rgb, ss=ss, px_scale=px,
                     )
             else:
                 _rasterize_cylinder(
@@ -827,39 +1353,65 @@ def render_structure_3d(
                     rgbs[i], rgbs[j],
                     dual_color=dual_color_bonds, fixed_rgb=fixed_bond_rgb,
                     key_dir=key_dir, fill_dir=fill_dir, spec_pow=spec_pow, spec_str=spec_str, amb=amb,
+                    style=style, paper_rgb=paper_rgb, ink_rgb=ink_rgb, ss=ss, px_scale=px,
                 )
+
+    # Subtle risograph color-plate registration offset (shifts ink fill 2 px relative to crisp outlines!)
+    if style == "risograph" and np.any(obj_mask):
+        shift = max(1, round(1.8 * ss * max(px, 0.55)))
+        fill_copy = img[..., :3].copy()
+        a_copy = img[..., 3].copy()
+        img[..., :3] = bg_rgb[None, None, :]
+        img[..., 3] = 0.0
+        img[shift:, shift:, :3] = fill_copy[:-shift, :-shift]
+        img[shift:, shift:, 3] = a_copy[:-shift, :-shift]
+        # Ensure original object footprint stays filled with paper where plate shifted away
+        uncovered = obj_mask & (img[..., 3] < 0.5)
+        img[uncovered, :3] = paper_rgb[None, :]
+        img[uncovered, 3] = 1.0
 
     # 3. Directional soft cast shadows + SSAO crevices, on a lighting grid of at most
     #    LIGHTING_MAX_PX pixels (both are smooth, so upsampling loses nothing visible).
-    if (shadow_strength > 0.0 or ao_strength > 0.0) and np.any(obj_mask):
+    #    Ink and luminous starlight styles skip muddy cast shadows.
+    eff_shadow = 0.0 if (is_ink or is_luminous) else shadow_strength
+    eff_ao = (ao_strength * 0.25 if style == "ink_wash" else 0.0) if (is_ink or is_luminous) else ao_strength
+    if (eff_shadow > 0.0 or eff_ao > 0.0) and np.any(obj_mask):
         f = max(1, math.ceil(math.sqrt(W * H / LIGHTING_MAX_PX)))
         z_l = zbuf[::f, ::f]
         m_l = obj_mask[::f, ::f]
         light = np.ones(z_l.shape, dtype=np.float32)
-        if shadow_strength > 0.0:
+        if eff_shadow > 0.0:
             pts_l = scr_pts / np.array([f, f, f], dtype=np.float64)
-            light *= _compute_directional_shadow(pts_l, scr_radii / f, z_l / f, m_l, key_dir, shadow_strength, res=px / f)
-        if ao_strength > 0.0:
-            light *= _compute_ssao(z_l, m_l, scr_span_z, ao_strength, px=px / f)
+            fixed_l_rad = (b_rad * scale / f) if b_rad is not None else None
+            light *= _compute_directional_shadow(
+                pts_l, scr_radii / f, z_l / f, m_l, key_dir, eff_shadow,
+                res=px / f, fixed_light_radius=fixed_l_rad,
+            )
+        if eff_ao > 0.0:
+            light *= _compute_ssao(z_l, m_l, scr_span_z, eff_ao, px=px / f)
         if f > 1:
             light = np.asarray(Image.fromarray(light, mode="F").resize((W, H), Image.Resampling.BILINEAR), dtype=np.float32)
         img[obj_mask, :3] *= light[obj_mask, None]
         del light
 
-    # 4. Subtle atmospheric depth cueing
-    if np.any(obj_mask) and scr_span_z > 1.0:
+    # 4. Subtle atmospheric depth cueing (skipped for crisp ink-on-paper styles; deep midnight fade for starlight)
+    if (not is_ink) and np.any(obj_mask) and scr_span_z > 1.0:
         depth_t = np.clip((scr_zmax - zbuf) / scr_span_z, 0.0, 1.0)
-        fog = (depth_t ** 1.4) * (0.10 if not dark else 0.14)
+        fog = (depth_t ** 1.4) * (0.28 if is_luminous else (0.10 if not dark else 0.14))
         img[obj_mask, :3] = img[obj_mask, :3] * (1.0 - fog[obj_mask, None]) + bg_rgb[None, :] * fog[obj_mask, None]
 
-    # 5. Smooth anti-aliased ChimeraX depth-discontinuity ink silhouettes
-    if silhouette_strength > 0.0 and np.any(obj_mask):
-        r_sil = max(1, round(silhouette_px * ss * 0.70))
+    # 5. Smooth anti-aliased depth-discontinuity ink silhouettes (luminous uses glowing Fresnel rim instead)
+    eff_sil = 0.0 if is_luminous else (max(silhouette_strength, 0.96) if is_ink else silhouette_strength)
+    if eff_sil > 0.0 and np.any(obj_mask):
+        sil_scale = 0.85 if style == "ink_wash" else (0.76 if is_ink else 0.70)
+        r_sil = max(1, round(silhouette_px * ss * sil_scale))
         z_pad = np.pad(zbuf, r_sil, mode="constant", constant_values=-1e12)
         m_pad = np.pad(obj_mask, r_sil, mode="constant", constant_values=False)
-        # Outline strength as uint8: 239 outside the object, 158 at interior depth jumps.
+        # Outline strength as uint8: crisp solid outer contour + interior depth jumps.
+        out_val = 255 if is_ink else 239
+        int_val = 215 if is_ink else 158
         edge_u8 = np.zeros((H, W), dtype=np.uint8)
-        z_thresh = max(scr_span_z * 0.085, float(np.mean(scr_radii)) * 0.55)
+        z_thresh = max(scr_span_z * (0.060 if is_ink else 0.085), float(np.mean(scr_radii)) * (0.42 if is_ink else 0.55))
         outside = ~obj_mask
         for dy in (-r_sil, 0, r_sil):
             for dx in (-r_sil, 0, r_sil):
@@ -869,12 +1421,16 @@ def render_structure_3d(
                 nb_z = z_pad[r_sil + dy : r_sil + dy + H, r_sil + dx : r_sil + dx + W]
                 int_hit = obj_mask & nb_m
                 int_hit &= (nb_z - zbuf) > z_thresh
-                edge_u8[int_hit & (edge_u8 < 158)] = 158
-                edge_u8[outside & nb_m] = 239
+                edge_u8[int_hit & (edge_u8 < int_val)] = int_val
+                edge_u8[outside & nb_m] = out_val
         del z_pad, m_pad, outside
-        edge_aa = np.asarray(Image.fromarray(edge_u8, mode="L").filter(ImageFilter.GaussianBlur(radius=0.8 * max(1.0, r_sil / 2.6))), dtype=np.float32) / 255.0
-        sil_col = ink_rgb if not dark else np.array([0.04, 0.07, 0.07], dtype=np.float32)
-        sil_a = np.clip(edge_aa * silhouette_strength * 1.12, 0.0, 0.95)
+        blur_r = (0.42 * max(1.0, r_sil / 3.0)) if is_ink else (0.8 * max(1.0, r_sil / 2.6))
+        edge_aa = np.asarray(Image.fromarray(edge_u8, mode="L").filter(ImageFilter.GaussianBlur(radius=blur_r)), dtype=np.float32) / 255.0
+        if is_ink:
+            # Crisp technical-pen edge curve (sharp contrast, smooth subpixel AA via supersampling)
+            edge_aa = np.clip((edge_aa - 0.14) / 0.58, 0.0, 1.0)
+        sil_col = ink_rgb if not dark else (np.array([0.92, 0.94, 0.96], dtype=np.float32) if is_ink else np.array([0.04, 0.07, 0.07], dtype=np.float32))
+        sil_a = np.clip(edge_aa * eff_sil * (1.05 if is_ink else 1.12), 0.0, 0.98 if is_ink else 0.95)
         has_sil = sil_a > 0.02
         img[has_sil, :3] = img[has_sil, :3] * (1.0 - sil_a[has_sil, None]) + sil_col[None, :] * sil_a[has_sil, None]
         img[has_sil, 3] = np.clip(img[has_sil, 3] + sil_a[has_sil] * (1.0 - img[has_sil, 3]), 0.0, 1.0)
@@ -950,12 +1506,39 @@ def render_structure_3d(
                 n_vec = -n_vec
             ndotl = max(0.0, float(np.dot(n_vec, key_dir)))
             ndotf = max(0.0, float(np.dot(n_vec, fill_dir)))
-            facet_spec = 0.16 * (ndotl ** 5)
-            lit_rgb = np.clip(f_rgb * (0.46 + 0.62 * ndotl + 0.14 * ndotf) + facet_spec, 0.0, 1.0).astype(np.float32)
+            if is_luminous:
+                # Deep midnight translucent crystal facets with crisp neon starlight wireframe edges
+                l_rgb = np.clip(f_rgb * 0.95 + 0.10, 0.0, 1.0).astype(np.float32)
+                lit_rgb = np.clip(bg_rgb * 0.55 + l_rgb * (0.18 + 0.34 * ndotl), 0.0, 1.0).astype(np.float32)
+                eff_alpha = float(face_alpha) * 0.48
+                edge_rgb = np.clip(l_rgb * 1.15 + 0.15, 0.0, 1.0).astype(np.float32)
+            elif is_ink:
+                if style in ("patent", "stipple"):
+                    # Subtle cool-paper facet value so front/back planes read clearly in monochrome
+                    shade = 0.84 + 0.14 * ndotl
+                    lit_rgb = np.clip(paper_rgb * shade, 0.0, 1.0).astype(np.float32)
+                    eff_alpha = float(face_alpha) * 0.42
+                elif style == "ink":
+                    wash = paper_rgb * 0.72 + f_rgb * 0.28
+                    lit_rgb = np.clip(wash * (0.86 + 0.14 * ndotl), 0.0, 1.0).astype(np.float32)
+                    eff_alpha = float(face_alpha) * 0.62
+                elif style == "risograph":
+                    spot = _nearest_riso_spot(f_rgb)
+                    lit_rgb = np.clip(spot * (0.82 + 0.18 * ndotl), 0.0, 1.0).astype(np.float32)
+                    eff_alpha = float(face_alpha) * 0.80
+                else:  # ink_wash
+                    wash = f_rgb * 0.78 + paper_rgb * 0.22
+                    lit_rgb = np.clip(wash * (0.80 + 0.22 * ndotl), 0.0, 1.0).astype(np.float32)
+                    eff_alpha = float(face_alpha) * 0.85
+                edge_rgb = ink_rgb
+            else:
+                facet_spec = 0.16 * (ndotl ** 5)
+                lit_rgb = np.clip(f_rgb * (0.46 + 0.62 * ndotl + 0.14 * ndotf) + facet_spec, 0.0, 1.0).astype(np.float32)
+                eff_alpha = float(face_alpha)
+                edge_rgb = np.clip(f_rgb * (0.46 if not dark else 1.44), 0.0, 1.0).astype(np.float32)
             for k in range(1, len(verts) - 1):
                 z_avg = float((verts[0][2] + verts[k][2] + verts[k + 1][2]) / 3.0)
-                tri_items.append((z_avg, verts[0], verts[k], verts[k + 1], lit_rgb, float(face_alpha)))
-            edge_rgb = np.clip(f_rgb * (0.46 if not dark else 1.44), 0.0, 1.0).astype(np.float32)
+                tri_items.append((z_avg, verts[0], verts[k], verts[k + 1], lit_rgb, eff_alpha))
             m = len(face_indices)
             for k in range(m):
                 a_i, b_i = int(face_indices[k]), int(face_indices[(k + 1) % m])
@@ -968,31 +1551,65 @@ def render_structure_3d(
                     edge_items.append((z_e, scr_pts[a_i], scr_pts[b_i], edge_rgb, ekey))
 
         for _, v0, v1, v2, lit_rgb, f_alpha in sorted(tri_items, key=lambda x: x[0]):
-            _rasterize_triangle_translucent(img, zbuf, v0, v1, v2, lit_rgb, f_alpha, fresnel_glass=True)
+            _rasterize_triangle_translucent(img, zbuf, v0, v1, v2, lit_rgb, f_alpha, fresnel_glass=not is_ink)
         for _, p0, p1, e_rgb, ekey in sorted(edge_items, key=lambda x: x[0]):
             front = ekey in front_edges
-            _draw_segment_aa(img, zbuf, p0, p1, e_rgb, alpha=0.86 if front else 0.28,
-                             width_px=edge_w if front else 0.8 * edge_w, z_bias=0.6)
+            if is_ink or is_luminous:
+                _draw_segment_aa(
+                    img, zbuf, p0, p1, e_rgb,
+                    alpha=0.95 if front else (0.40 if is_luminous else 0.48),
+                    width_px=(1.15 * edge_w) if front else (0.72 * edge_w),
+                    z_bias=0.8,
+                    dashed=not front,
+                    dash_px=max(3.5 * ss, 0.55 * d_on),
+                    gap_px=max(3.0 * ss, 0.55 * d_off),
+                )
+            else:
+                _draw_segment_aa(img, zbuf, p0, p1, e_rgb, alpha=0.86 if front else 0.28,
+                                 width_px=edge_w if front else 0.8 * edge_w, z_bias=0.6)
 
     # 10. Crisp unit-cell dashed wireframe box (depth-tested)
     if cell_edges:
-        cell_rgb = np.asarray(to_rgb("#64748B" if not dark else "#94A3B8"), dtype=np.float32)
+        if is_luminous:
+            cell_rgb = np.asarray(to_rgb("#68A6E8"), dtype=np.float32)
+        elif is_ink:
+            cell_rgb = ink_rgb
+        else:
+            cell_rgb = np.asarray(to_rgb("#64748B" if not dark else "#94A3B8"), dtype=np.float32)
         for p0_w, p1_w in cell_edges:
             p0_s = to_screen((np.asarray(p0_w, dtype=np.float64) - center) @ rot.T)
             p1_s = to_screen((np.asarray(p1_w, dtype=np.float64) - center) @ rot.T)
             _draw_segment_aa(
                 img, zbuf, p0_s, p1_s, cell_rgb,
-                alpha=0.72, width_px=cell_w,
+                alpha=0.52 if is_luminous else (0.58 if is_ink else 0.72),
+                width_px=(0.82 * cell_w) if (is_ink or is_luminous) else cell_w,
                 dashed=True, dash_px=d_on, gap_px=d_off,
             )
 
     # Composite over the background in place (no full-size temporaries).
-    del zbuf, obj_mask
     alpha = img[..., 3:4]
     rgb = img[..., :3]
     rgb -= bg_rgb[None, None, :]
     rgb *= alpha
     rgb += bg_rgb[None, None, :]
+    if is_luminous and np.any(obj_mask):
+        # Add subtle deterministic background starlight dust (fixed in screen space -> zero rotation flicker)
+        rng = np.random.default_rng(42)
+        n_dust = min(48, max(16, (out_w * out_h) // 9000))
+        sy_d = rng.integers(0, H, size=n_dust)
+        sx_d = rng.integers(0, W, size=n_dust)
+        br_d = rng.uniform(0.18, 0.55, size=n_dust).astype(np.float32)
+        for dy_i, dx_i, br_i in zip(sy_d, sx_d, br_d):
+            if not obj_mask[dy_i, dx_i]:
+                rad_d = max(1, ss // 2)
+                rgb[max(0, dy_i - rad_d) : min(H, dy_i + rad_d + 1), max(0, dx_i - rad_d) : min(W, dx_i + rad_d + 1)] += (
+                    np.array([0.75, 0.86, 1.0], dtype=np.float32) * br_i * 0.45
+                )
+        _add_starlight_bloom_and_glints(
+            rgb, obj_mask, scr_pts, scr_radii, rgbs, zbuf,
+            bg_rgb=bg_rgb, px_scale=px, ss=ss,
+        )
+    del zbuf, obj_mask
     np.clip(rgb, 0.0, 1.0, out=rgb)
     rgb *= 255.0
     rgb += 0.5

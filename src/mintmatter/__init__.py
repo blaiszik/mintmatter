@@ -10,7 +10,7 @@ through the ``mintfig.panels`` entry point).
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from ._core import (
     Fact,
@@ -39,6 +39,13 @@ from ._geometry import (
 from ._text import chem, parse_space_group, space_group
 from .advanced import arrhenius, ashby, chem_space, operando_contour
 from .agent import auto, edit, figure, inspect, load_spec
+from .animate import (
+    ANIMATION_FORMATS,
+    AnimationResult,
+    animate_structure,
+    measure_animation_flicker,
+    save_animation,
+)
 from .audit import check_chem, check_matter
 from .battery import cycling, dqdv, gcd, rate_capability
 from .brillouin import brillouin_zone
@@ -90,10 +97,12 @@ from .thermo import convex_hull, isotherm, ternary
 from .xas import exafs, xanes
 
 __all__ = [
+    "ANIMATION_FORMATS",
     "JOURNAL_ALIASES",
     "MANUSCRIPT_STYLE",
     "MATTER_JOURNALS",
     "SLIDE_TARGETS",
+    "AnimationResult",
     "Bonds",
     "Echem",
     "Fact",
@@ -110,6 +119,7 @@ __all__ = [
     "Structure",
     "View",
     "__version__",
+    "animate_structure",
     "arrhenius",
     "ashby",
     "auto",
@@ -154,6 +164,7 @@ __all__ = [
     "matter_kind",
     "matter_kinds",
     "matter_panel",
+    "measure_animation_flicker",
     "micrograph",
     "molecule",
     "molecule3d",
@@ -183,6 +194,7 @@ __all__ = [
     "review_sheet",
     "review_text",
     "rule_table",
+    "save_animation",
     "schema",
     "slide_regions",
     "space_group",

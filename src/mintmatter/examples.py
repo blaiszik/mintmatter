@@ -451,7 +451,7 @@ def build_aspirin_esp_2d_data() -> dict[str, Any]:
         # Acetoxy ester
         (0, 9, 1), (9, 10, 1), (10, 11, 2), (10, 12, 1),
     ]
-    # DFT/Mulliken-style partial charges (e): blue = nucleophilic δ-, coral = electrophilic δ+
+    # DFT/Mulliken-style partial charges (e): red = nucleophilic δ-, blue = electrophilic δ+
     atom_values = {
         0:  0.24, 1: -0.08, 2: -0.10, 3: -0.09, 4: -0.11, 5: -0.10,
         6:  0.66, 7: -0.56, 8: -0.44,

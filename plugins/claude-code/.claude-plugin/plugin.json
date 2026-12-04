@@ -1,6 +1,6 @@
 {
   "name": "mintmatter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Journal-grade materials and chemistry figures for coding agents and scientists, built on mintfig: 39 data-carrying panel kinds, computed facts, a 45-rule domain audit, and exact-millimetre plates.",
   "author": {
     "name": "Ben Blaiszik"
