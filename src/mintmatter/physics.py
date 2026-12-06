@@ -5,6 +5,7 @@ and ``matter.bloch``.
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 from collections.abc import Mapping, Sequence
@@ -203,7 +204,7 @@ def _fit_ticks_1d(
 
 def _gaussian_smooth_2d(z: np.ndarray, sigma: float = 0.9) -> np.ndarray:
     """Separable pure-NumPy 2D Gaussian blur for smooth posterior density contours."""
-    radius = max(1, int(math.ceil(2.5 * sigma)))
+    radius = max(1, math.ceil(2.5 * sigma))
     grid = np.arange(-radius, radius + 1, dtype=float)
     kernel = np.exp(-0.5 * (grid / sigma) ** 2)
     kernel /= kernel.sum()
@@ -311,7 +312,7 @@ def _fmt_asym_mathtext(med: float, lo: float, hi: float, compact: bool = False) 
     """Format ``med^{+hi}_{-lo}`` as valid Matplotlib mathtext."""
     sig = min(lo, hi)
     if sig > 0 and math.isfinite(sig):
-        dec = max(0, min(3, -int(math.floor(math.log10(sig))) + (0 if compact else 1)))
+        dec = max(0, min(3, -math.floor(math.log10(sig)) + (0 if compact else 1)))
     else:
         dec = 2
     m_s = f"{med:.{dec}f}"
@@ -387,7 +388,7 @@ def corner(
     if isinstance(quantiles, (str, bytes)) or not isinstance(quantiles, Sequence):
         fail("quantiles must be a sequence of probabilities in (0, 1).", "Pass quantiles=(0.16, 0.5, 0.84).")
     q_list = tuple(as_float(q, f"quantiles[{i}]", minimum=1e-6, maximum=1.0 - 1e-6) for i, q in enumerate(quantiles))
-    if len(q_list) >= 2 and any(b <= a for a, b in zip(q_list, q_list[1:], strict=False)):
+    if len(q_list) >= 2 and any(b <= a for a, b in itertools.pairwise(q_list)):
         fail("quantiles must be strictly increasing.", "Pass quantiles in ascending order, e.g. (0.16, 0.5, 0.84).")
 
     if isinstance(levels, (str, bytes)) or not isinstance(levels, Sequence) or not levels:
@@ -980,7 +981,7 @@ def hist_ratio(
         max_pull_x = float(centers[0])
 
     # ---- facts ------------------------------------------------------------------------
-    total_val: int | float = int(round(total_events)) if abs(total_events - round(total_events)) < 1e-6 else round(total_events, 2)
+    total_val: int | float = round(total_events) if abs(total_events - round(total_events)) < 1e-6 else round(total_events, 2)
     fact_list: list[Fact] = []
     if math.isfinite(chi2_ndf):
         fact_list.append(

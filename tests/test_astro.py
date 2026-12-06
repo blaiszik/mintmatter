@@ -15,8 +15,8 @@ import pytest
 from mintfig.specs import JOURNALS
 
 import mintmatter as mm
-import mintmatter.astro as astro
 import mintmatter.rules.astro as astro_rules  # noqa: F401 - registers astro audit rules
+from mintmatter import astro
 from mintmatter.io.fits import AstroImage, read_fits, write_fits_image
 
 ASTRO_KINDS = (

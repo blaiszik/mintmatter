@@ -36,9 +36,7 @@ def _is_magnitude_label(raw_label: str) -> bool:
     p = plain(raw_label)
     if re.search(r"\bmag\b|\bmagnitudes?\b|\bAB\s*mag\b", p, re.IGNORECASE):
         return True
-    if _MAG_CASE_SENSITIVE_RE.search(raw_label) or _MAG_CASE_SENSITIVE_RE.search(p):
-        return True
-    return False
+    return bool(_MAG_CASE_SENSITIVE_RE.search(raw_label) or _MAG_CASE_SENSITIVE_RE.search(p))
 
 
 def _image_dynamic_range(arr: np.ndarray) -> float | None:
@@ -82,8 +80,8 @@ def mag_axis_upright(v: AxesView) -> list[str] | None:
             return None
     if y1 > y0:
         return [
-            f"{v.name} plots its magnitude y axis increasing upward ({fmt(y0)} to {fmt(y1)}); "
-            "magnitudes must decrease upward (brighter at top)."
+            (f"{v.name} plots its magnitude y axis increasing upward ({fmt(y0)} to {fmt(y1)}); "
+             "magnitudes must decrease upward (brighter at top).")
         ]
     return []
 
@@ -108,8 +106,8 @@ def linear_stretch_clip(v: AxesView) -> list[str] | None:
             dr = _image_dynamic_range(np.asarray(v.data["image"]))
         if stretch == "linear" and dr is not None and dr > 50.0:
             return [
-                f"{v.name} uses a linear stretch on a high-dynamic-range astronomical image "
-                f"({fmt(dr)}× > 50×), which clips faint extended emission."
+                (f"{v.name} uses a linear stretch on a high-dynamic-range astronomical image "
+                 f"({fmt(dr)}× > 50×), which clips faint extended emission.")
             ]
         return []
 
@@ -152,8 +150,8 @@ def missing_redshift_frame(v: AxesView) -> list[str] | None:
         if frame in ("rest", "observed") and _FRAME_RE.search(plain(v.all_text)):
             return []
         return [
-            f"{v.name} plots a redshifted spectrum (z = {fmt(z)}) without stating whether "
-            "the wavelength axis is in the rest or observed frame."
+            (f"{v.name} plots a redshifted spectrum (z = {fmt(z)}) without stating whether "
+             "the wavelength axis is in the rest or observed frame.")
         ]
 
     if not v.ax.axison or not _WAVELENGTH_RE.search(plain(v.xlabel)):
@@ -165,8 +163,8 @@ def missing_redshift_frame(v: AxesView) -> list[str] | None:
     if _FRAME_RE.search(plain(v.all_text)):
         return []
     return [
-        f"{v.name} shows a redshifted wavelength spectrum (z = {fmt(pos_z[0])}) without stating "
-        "rest-frame vs observed-frame wavelengths."
+        (f"{v.name} shows a redshifted wavelength spectrum (z = {fmt(pos_z[0])}) without stating "
+         "rest-frame vs observed-frame wavelengths.")
     ]
 
 
@@ -186,8 +184,8 @@ def missing_angular_scale(v: AxesView) -> list[str] | None:
     px = as_float_or_none(v.data.get("pixel_scale_arcsec"))
     if px is None or px <= 0.0:
         return [
-            f"{v.name} renders an astronomical cutout without an angular pixel scale "
-            "(pixel_scale_arcsec is missing), so no angular scale bar is drawn."
+            (f"{v.name} renders an astronomical cutout without an angular pixel scale "
+             "(pixel_scale_arcsec is missing), so no angular scale bar is drawn.")
         ]
     return []
 
@@ -224,16 +222,16 @@ def ra_direction(v: AxesView) -> list[str] | None:
                         corr = float(np.corrcoef(x_drawn, dra)[0, 1])
                         if xlim_sign * corr > 0.0:
                             return [
-                                f"{v.name} plots Right Ascension increasing left-to-right; "
-                                "equatorial sky maps must increase RA right-to-left (East left)."
+                                (f"{v.name} plots Right Ascension increasing left-to-right; "
+                                 "equatorial sky maps must increase RA right-to-left (East left).")
                             ]
                         return []
         # Fallback for density maps (pcolormesh): verify x_sign * xlim_sign < 0
         x_sign = as_float_or_none(v.data.get("x_sign"))
         if x_sign is not None and xlim_sign * x_sign > 0.0:
             return [
-                f"{v.name} plots Right Ascension increasing left-to-right (x axis inverted); "
-                "equatorial sky maps must increase RA right-to-left (East left)."
+                (f"{v.name} plots Right Ascension increasing left-to-right (x axis inverted); "
+                 "equatorial sky maps must increase RA right-to-left (East left).")
             ]
         return []
 
@@ -241,7 +239,7 @@ def ra_direction(v: AxesView) -> list[str] | None:
         return None
     if x1 > x0:
         return [
-            f"{v.name} plots Right Ascension increasing left-to-right ({fmt(x0)} to {fmt(x1)}); "
-            "Right Ascension must increase right-to-left (East left)."
+            (f"{v.name} plots Right Ascension increasing left-to-right ({fmt(x0)} to {fmt(x1)}); "
+             "Right Ascension must increase right-to-left (East left).")
         ]
     return []

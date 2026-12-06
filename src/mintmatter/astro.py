@@ -23,13 +23,12 @@ import math
 import os
 import re
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 from matplotlib import colormaps
-from matplotlib.colors import LogNorm, Normalize
 from matplotlib.axes import Axes
+from matplotlib.colors import LogNorm, Normalize
 from matplotlib.patches import Ellipse, Rectangle
 from matplotlib.ticker import MaxNLocator, MultipleLocator
 from mintfig._explain.core import PT_TO_MM
@@ -165,7 +164,7 @@ def _fmt_num(v: float) -> str:
 
 
 def _trapz(y: np.ndarray, x: np.ndarray) -> float:
-    fn = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    fn = getattr(np, "trapezoid", None) or np.trapz
     return float(fn(y, x))
 
 
@@ -1501,7 +1500,7 @@ def _gauss_smooth(arr: np.ndarray, sigma_px: float) -> np.ndarray:
     if sigma_px <= 0.0:
         return arr
     out = np.where(np.isfinite(arr), arr, np.nanmedian(arr)).astype(float)
-    half = min(max(int(math.ceil(3.0 * sigma_px)), 1), min(arr.shape) - 1)
+    half = min(max(math.ceil(3.0 * sigma_px), 1), min(arr.shape) - 1)
     k = np.exp(-0.5 * (np.arange(-half, half + 1) / sigma_px) ** 2)
     k /= k.sum()
     for axis in (0, 1):
@@ -1634,7 +1633,7 @@ def cutout(
             contour_levels = np.linspace(float(np.percentile(fin, 70)), float(np.percentile(fin, 99)), n_lev).tolist()
         elif isinstance(contours, Sequence) and not isinstance(contours, (str, bytes)):
             lv = as_1d(contours, "contours", min_len=1)
-            contour_levels = sorted(set(float(v) for v in lv))
+            contour_levels = sorted({float(v) for v in lv})
         else:
             fail("contours must be an integer count or a sequence of flux levels.", "Pass contours=[5.0, 20.0, 80.0] or contours=4.")
 
@@ -2176,7 +2175,7 @@ def sky_map(
             cbar.dividers.set_visible(False)
             v_lo, v_hi = float(mappable.norm.vmin), float(mappable.norm.vmax)
             if isinstance(mappable.norm, LogNorm):
-                inner = [10.0**k for k in range(int(math.floor(math.log10(v_lo))), int(math.ceil(math.log10(v_hi))) + 1)]
+                inner = [10.0**k for k in range(math.floor(math.log10(v_lo)), math.ceil(math.log10(v_hi)) + 1)]
                 inner = [v for v in inner if v_lo < v < v_hi and math.log10(v_hi / v) > 0.3]
             else:
                 inner = [float(v) for v in MaxNLocator(3 if (narrow or m.scale > 1.2) else 5).tick_values(v_lo, v_hi)]
@@ -2209,7 +2208,7 @@ def sky_map(
         for lon_g in shown_meridians:
             tx, _ty = _project_sky(np.array([lon_g]), np.array([0.0]), projection=proj, lon_center_deg=lon_center)
             if fr == "equatorial":
-                lbl_txt = f"{int(round(lon_g / 15.0))}h"
+                lbl_txt = f"{round(lon_g / 15.0)}h"
             else:
                 lon_i = int(lon_g)
                 lbl_txt = f"\N{MINUS SIGN}{abs(lon_i)}°" if lon_i < 0 else f"{lon_i}°"

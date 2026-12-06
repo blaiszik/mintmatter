@@ -17,7 +17,7 @@ from mintfig.specs import JOURNALS
 
 import mintmatter as mm
 import mintmatter.physics as mphys
-import mintmatter.rules.physics  # noqa: F401 - register physics audit rules
+import mintmatter.rules.physics
 from mintmatter.audit import check_matter
 
 matplotlib.use("Agg")
