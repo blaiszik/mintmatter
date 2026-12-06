@@ -372,8 +372,36 @@ def _image_info(im: Any) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
     return summary, facts, data
 
 
+def _astro_image_info(im: Any) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+    arr = np.asarray(im.data, dtype=float)
+    h, w = int(arr.shape[0]), int(arr.shape[1])
+    data: dict[str, Any] = {
+        "shape": list(arr.shape),
+        "dtype": str(np.asarray(im.data).dtype),
+        "pixel_scale_arcsec": im.pixel_scale_arcsec,
+        "unit": im.unit,
+        "beam_arcsec": list(im.beam_arcsec) if im.beam_arcsec else None,
+        "object_name": im.object_name,
+        "intensity_range": [_r(np.nanmin(arr)), _r(np.nanmax(arr))],
+        "header_keys": sorted(str(k) for k in (im.header or {}))[:20],
+    }
+    facts = [_fact("pixels", f"{w} × {h}", text=f"{w} × {h} px FITS image")]
+    if im.pixel_scale_arcsec is not None:
+        fw, fh = w * im.pixel_scale_arcsec, h * im.pixel_scale_arcsec
+        data["fov_arcsec"] = [_r(fw), _r(fh)]
+        facts.append(_fact("pixel_scale", _r(im.pixel_scale_arcsec), "arcsec", provenance="supplied",
+                           text=f"Pixel scale {im.pixel_scale_arcsec:.4g}\" (from FITS WCS)"))
+        facts.append(_fact("fov_arcsec", f"{fw:.4g} × {fh:.4g}\"", text=f"Field of view {fw:.4g} × {fh:.4g}\""))
+        summary = f"{w} × {h} px FITS image ({im.object_name or 'unnamed'}), {im.pixel_scale_arcsec:.4g}\"/px"
+    else:
+        facts.append(_fact("pixel_scale", "unknown", text="No WCS pixel scale in FITS header"))
+        summary = f"{w} × {h} px FITS image ({im.object_name or 'unnamed'}), uncalibrated WCS"
+    return summary, facts, data
+
+
 _INFO = {"Structure": _structure_info, "Pattern": _pattern_info, "Spectrum": _spectrum_info,
-         "Echem": _echem_info, "Impedance": _impedance_info, "Image": _image_info}
+         "Echem": _echem_info, "Impedance": _impedance_info, "Image": _image_info,
+         "AstroImage": _astro_image_info}
 
 
 def _suggest(ds: Any) -> tuple[list[str], str]:
@@ -394,6 +422,8 @@ def _suggest(ds: Any) -> tuple[list[str], str]:
         return ["matter.nyquist"], "impedance spectrum"
     if name == "Image":
         return ["matter.micrograph"], "micrograph"
+    if name == "AstroImage":
+        return ["matter.cutout"], "astronomical FITS image"
     return [], name
 
 
@@ -418,6 +448,8 @@ def inspect(path: str | os.PathLike[str]) -> dict[str, Any]:
     notes: list[str] = []
     if dtype == "Image" and ds.nm_per_px is None:
         notes.append("The image states no pixel size; pass nm_per_px= (a micrograph needs a calibrated scale bar).")
+    if dtype == "AstroImage" and ds.pixel_scale_arcsec is None:
+        notes.append("The FITS header states no WCS pixel scale; pass pixel_scale_arcsec= for an angular scale bar.")
     if dtype == "Pattern" and ds.x_kind == "two_theta" and not ds.wavelength:
         notes.append("No wavelength in the file: d-spacings cannot be computed; pass radiation= (e.g. 'Cu Kα') when plotting.")
     if dtype == "Echem" and ds.mode in ("gcd", "cp", "lsv", "cv") and not ds.reference:
