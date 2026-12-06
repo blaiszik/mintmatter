@@ -1,0 +1,9 @@
+{
+  "ebv": 0.041,
+  "ebv_source": "Taylor 2007, AJ 133, 370 (M67 reddening)",
+  "extinction_source": "Casagrande & VandenBerg 2018, MNRAS 479, L102 (Gaia A_G and E(BP-RP) per E(B-V))",
+  "isochrone_z": 0.0152,
+  "isochrone_z_note": "solar metallicity; M67 [Fe/H] is close to solar",
+  "r_bp_rp": 1.339,
+  "r_g": 2.74
+}

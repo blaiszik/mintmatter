@@ -85,6 +85,16 @@ Exit codes: `0` ship, `1` fix, `2` error. Errors carry a `fix_hint`; under `--js
 | What does the microstructure look like; what lattice spacing? | `matter.micrograph` | `image` | TIFF, PNG |
 | Where is each element? | `matter.eds_map` | `maps` | |
 | How does composition change across an interface? | `matter.line_profile` | `distance, profiles` | |
+| What does the source look like on the sky? | `matter.cutout` | `image` | FITS |
+| Is there a transit or periodic dip? | `matter.light_curve` | `time, flux` | |
+| Which lines, at what redshift? | `matter.astro_spectrum` | `wavelength, flux` | |
+| How old is the cluster (CMD, H–R)? | `matter.hr_diagram` | `color_or_teff, mag_or_lum` | |
+| Where on the sky are the sources? | `matter.sky_map` | `ra_deg, dec_deg` | |
+| How do the bands disperse (ARPES)? | `matter.arpes` | `k, energy, intensity` | |
+| What coercive field and remanence? | `matter.hysteresis` | `field, polarization` | |
+| Is there a peak over the background (HEP)? | `matter.hist_ratio` | `bin_edges, data_counts, model_components` | |
+| Where does the qubit state go? | `matter.bloch` | `trajectory` | |
+| How well are the parameters constrained (MCMC)? | `matter.corner` | `samples, param_names` | |
 
 `mintmatter kinds` lists what is installed; `mintmatter schema <kind>` gives every argument with
 its type, default and an example that builds.

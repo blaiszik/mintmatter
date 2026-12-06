@@ -14,7 +14,8 @@ source line says which. Run the commands from the repository root.
 | [Slides and dark talks](#slides-and-dark-talks) | 16:9 / 4:3 region layout, 18 pt typography, and `obsidian` presentation slides | Slide targets, Plates A, 07, 13 |
 | [Reviewer sheet and prototype rebuilds](#reviewer-sheet-and-prototype-rebuilds) | Automated `mm.review` / `mm.fix` annotations and the 17 rebuilt prototype plates | Plate C, Before & after |
 | [pymatviz integration and new panels](#pymatviz-integration-and-new-panels) | MatterViz widget handoff, MD trajectory extraction, split/hist/scatter periodic tables, `chem_pot`, `brillouin_zone`, `cumulative_error`, `spacegroup_bar`, and Plotly reviewer sheets | Plates I, J, K |
-| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–K & 01–17 |
+| [Physics & astrophysics](#physics--astrophysics) | Pure-Python FITS cutouts, transit light curves, redshifted spectra, Gaia CMDs, Mollweide sky maps, ARPES + MDC/EDC, M(H) hysteresis, HEP mass+pull histograms, 3D Bloch spheres, and MCMC corner plots | Plates N, O |
+| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–K, N, O & 01–17 |
 
 ---
 
@@ -226,9 +227,33 @@ Script: [`plate_k_plotly_review.py`](plate_k_plotly_review.py)
 
 ---
 
+## Physics & astrophysics
+
+Ten physical-science panels (`cutout`, `light_curve`, `astro_spectrum`, `hr_diagram`, `sky_map`, `arpes`, `hysteresis`, `hist_ratio`, `bloch`, `corner`), a zero-dependency pure-Python FITS reader (`mm.read` / `mm.read_fits`), ten domain audit rules (`rules/astro.py`, `rules/physics.py`), and verified `aas` (`apj`/`aj`/`apjl`), `mnras`, `aip` (`apl`/`jap`/`jcp`), and `aps` (`prl`/`prb`/`prx`/`pra`–`rmp`) journal presets.
+
+### Multi-wavelength astrophysics — ApJ double (178.0 × 182.3 mm) & 16:9 obsidian slide
+
+Each panel carries a one-line finding computed from its own data. Two panels are real data, vendored with a manifest in [`data/astro/`](data/astro/): the TESS transit of WASP-18 b with a fitted limb-darkened model and residuals, and the Gaia DR3 colour–magnitude diagram of M67 with PARSEC isochrones (the best-fitting age in accent). The FITS cutout (round-tripped via `mm.read`: `asinh` stretch, 5" scale bar, beam ellipse, N/E compass) and the redshifted ($z = 0.12$) emission-line spectrum are synthetic and labelled so. The dark 16:9 slide is a log-density Mollweide map of 25,000 random Gaia DR3 sources in Galactic coordinates.
+See also: [ApJ manuscript twin](output/plate_n_astrophysics/plate_n_apj_manuscript.png) · [caption](output/plate_n_astrophysics/caption.txt) · [`plate_n_astrophysics.py`](plate_n_astrophysics.py)
+
+![Plate N: four-panel ApJ astrophysics plate from a FITS cutout, transit light curve, emission spectrum, and Gaia CMD](output/plate_n_astrophysics/plate_n_apj_explain.png)
+
+![Plate N dark slide: 16:9 obsidian Mollweide density map of Gaia DR3 sources concentrated on the Galactic plane](output/plate_n_astrophysics/plate_n_skymap_dark.png)
+
+### Condensed-matter, HEP, quantum & Bayesian physics — PRL double (179.3 × 210.0 mm) & dark MCMC corner figure
+
+Surface-state ARPES dispersion with MDC/EDC marginals, ferromagnetic $M(H)$ hysteresis loop ($H_c$, $M_r$ computed), diphoton invariant-mass stacked histogram with Garwood Poisson errors and $(D - M)/\sigma$ pull panel ($\chi^2/\text{ndf}$ computed), and a 3D damped single-qubit Bloch sphere trajectory (final Bloch-vector length $|\mathbf{r}|$ computed), paired with a dark `obsidian` cosmological MCMC corner plot ($H_0, \Omega_m, \sigma_8$) with square cells. Each panel title states its finding from computed facts; all data here are fixed-seed synthetic and the source line says so.
+See also: [PRL manuscript twin](output/plate_o_physics/plate_o_prl_manuscript.png) · [caption](output/plate_o_physics/caption.txt) · [`plate_o_physics.py`](plate_o_physics.py)
+
+![Plate O: four-panel PRL physics plate covering ARPES, M(H) hysteresis, HEP diphoton pulls, and 3D Bloch sphere](output/plate_o_physics/plate_o_prl_explain.png)
+
+![Plate O dark figure: obsidian cosmological MCMC corner plot with square cells](output/plate_o_physics/plate_o_corner_obsidian.png)
+
+---
+
 ## Full plate index
 
-### The eleven library plates (A–K)
+### The library plates (A–K, N, O)
 
 Each is its own script and writes into `output/`. Widths are the journal's column preset;
 heights are those of the current files.
@@ -246,6 +271,8 @@ heights are those of the current files.
 | I | [explain](output/plate_i_pymatviz_explain.png), [manuscript](output/plate_i_pymatviz_manuscript.png), [trajectory MD](output/plate_i_trajectory_md.png), [camera handoff](output/plate_i_camera_handoff.png) | Nature, double | 183.0 × 143.0; 183.0 × 119.5; 183.0 × 84.2; 183.0 × 77.7 | MatterViz widget handoff (`from_pymatviz`), single `TrajectoryWidget` → crystal + RDF + MSD, and 3D `camera_position` `[001]` / `[111]` handoff | `.venv/bin/python gallery/plate_i_pymatviz_widgets.py` |
 | J | [splits](output/plate_j_ptable_splits.png), [hists](output/plate_j_ptable_hists.png), [scatter](output/plate_j_ptable_scatter.png), [chem_pot + BZ](output/plate_j_chem_pot_bz.png), [dark slide](output/plate_j_chem_pot_bz_dark.png), [ECDF + spg](output/plate_j_cumulative_spacegroup.png) | Nature, double; screen `slide`, `obsidian` | 183.0 × 151.0; 183.0 × 83.8; 183.0 × 83.8; 183.0 × 84.0; 240.0 × 104.9; 183.0 × 80.3 | Split-tile, histogram, and parity-scatter periodic tables; Li–Co–O `chem_pot` + FCC Si `brillouin_zone` (light & dark); `cumulative_error` + 7-system `spacegroup_bar` | `.venv/bin/python gallery/plate_j_pymatviz_panels.py` |
 | K | [parity review](output/plate_k_plotly_parity_review.png), [multi-subplot review](output/plate_k_plotly_multi_review.png) | Science, full | 184.0 × 164.8; 184.0 × 138.3 | Before/after `mm.review(..., fixed=True)` on single-panel and 2-subplot `pymatviz`-style Plotly figures (`Jet` → `Viridis`, 1:1 square parity, targeted subplot repair) | `.venv/bin/python gallery/plate_k_plotly_review.py` |
+| N | [ApJ explain](output/plate_n_astrophysics/plate_n_apj_explain.png), [ApJ manuscript](output/plate_n_astrophysics/plate_n_apj_manuscript.png), [dark sky slide](output/plate_n_astrophysics/plate_n_skymap_dark.png) | AAS / ApJ double; `slide_16x9` `full`, `obsidian` | 178.0 × 182.3; 178.0 × 151.4; 311.5 × 167.6 | FITS cutout via `mm.read`, TESS transit `light_curve` with fit and residuals, `astro_spectrum`, Gaia DR3 M67 `hr_diagram` with PARSEC isochrones, and Galactic log-density Mollweide `sky_map` | `.venv/bin/python gallery/plate_n_astrophysics.py` |
+| O | [PRL explain](output/plate_o_physics/plate_o_prl_explain.png), [PRL manuscript](output/plate_o_physics/plate_o_prl_manuscript.png), [dark corner figure](output/plate_o_physics/plate_o_corner_obsidian.png) | APS / PRL double; 115 mm, `obsidian` | 179.3 × 210.0; 179.3 × 173.8; 115.0 × 135.0 | `arpes` + MDC/EDC, ferromagnetic `hysteresis`, HEP `hist_ratio` + Garwood errors & pulls, 3D `bloch` sphere, and cosmological MCMC `corner` plot | `.venv/bin/python gallery/plate_o_physics.py` |
 
 ### The 17 rebuilt showcase plates (01–17)
 

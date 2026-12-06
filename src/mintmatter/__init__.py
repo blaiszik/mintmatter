@@ -46,6 +46,7 @@ from .animate import (
     measure_animation_flicker,
     save_animation,
 )
+from .astro import ASTRO_LINES_ANGSTROM, astro_spectrum, cutout, hr_diagram, light_curve, sky_map
 from .audit import check_chem, check_matter
 from .battery import cycling, dqdv, gcd, rate_capability
 from .brillouin import brillouin_zone
@@ -60,7 +61,19 @@ from .electrochem import cv, nyquist
 from .electronic import band_dos
 from .fix import fix
 from .insitu import pattern_stack
-from .io import Echem, Image, Impedance, Pattern, SpaceGroup, Spectrum, Structure, read
+from .io import (
+    AstroImage,
+    Echem,
+    Image,
+    Impedance,
+    Pattern,
+    SpaceGroup,
+    Spectrum,
+    Structure,
+    read,
+    read_fits,
+    write_fits_image,
+)
 from .journals import (
     JOURNAL_ALIASES,
     MANUSCRIPT_STYLE,
@@ -79,6 +92,7 @@ from .ml import learning_curve, parity_density
 from .mlip import parity
 from .periodic import periodic_table
 from .phase import phase_diagram, pourbaix
+from .physics import arpes, bloch, corner, hist_ratio, hysteresis
 from .review import review, review_brief, review_sheet, review_text
 from .rules import rule_table
 from .schema import schema
@@ -98,11 +112,13 @@ from .xas import exafs, xanes
 
 __all__ = [
     "ANIMATION_FORMATS",
+    "ASTRO_LINES_ANGSTROM",
     "JOURNAL_ALIASES",
     "MANUSCRIPT_STYLE",
     "MATTER_JOURNALS",
     "SLIDE_TARGETS",
     "AnimationResult",
+    "AstroImage",
     "Bonds",
     "Echem",
     "Fact",
@@ -120,11 +136,14 @@ __all__ = [
     "View",
     "__version__",
     "animate_structure",
+    "arpes",
     "arrhenius",
     "ashby",
+    "astro_spectrum",
     "auto",
     "band_dos",
     "best_view",
+    "bloch",
     "bragg_positions",
     "brillouin_zone",
     "caption_for",
@@ -135,8 +154,10 @@ __all__ = [
     "chem_space",
     "complete_boundary",
     "convex_hull",
+    "corner",
     "crystal",
     "cumulative_error",
+    "cutout",
     "cv",
     "cycling",
     "data",
@@ -154,10 +175,14 @@ __all__ = [
     "gcd",
     "get_journal",
     "guess_bonds",
+    "hist_ratio",
+    "hr_diagram",
+    "hysteresis",
     "inspect",
     "isotherm",
     "kind_arguments",
     "learning_curve",
+    "light_curve",
     "line_profile",
     "load_spec",
     "lsv",
@@ -186,6 +211,7 @@ __all__ = [
     "rdf",
     "reaction_profile",
     "read",
+    "read_fits",
     "rebuild",
     "reduced_formula",
     "render",
@@ -197,6 +223,7 @@ __all__ = [
     "save_animation",
     "schema",
     "slide_regions",
+    "sky_map",
     "space_group",
     "spacegroup_bar",
     "spectrum",
@@ -207,6 +234,7 @@ __all__ = [
     "to_pymatviz_payload",
     "validate_molecule_2d",
     "volcano",
+    "write_fits_image",
     "xanes",
     "xps",
     "xrd",

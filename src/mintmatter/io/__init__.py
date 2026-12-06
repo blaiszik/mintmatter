@@ -31,6 +31,7 @@ from .adapters import (
 from .cif import read_cif
 from .datasets import Dataset, Echem, Image, Impedance, Pattern, SpaceGroup, Spectrum, Structure
 from .echem import read_dta, read_mpt
+from .fits import AstroImage, read_fits, write_fits_image
 from .jcamp import read_jcamp
 from .patterns import read_pattern
 from .tiff import read_tiff
@@ -45,13 +46,14 @@ READERS: dict[str, Callable[..., Any]] = {
     "mpt": read_mpt,
     "dta": read_dta,
     "tiff": read_tiff,
+    "fits": read_fits,
 }
 
 _EXT = {
     ".cif": "cif", ".mcif": "cif", ".vasp": "poscar", ".poscar": "poscar", ".xyz": "xyz",
     ".extxyz": "xyz", ".xy": "pattern", ".xye": "pattern", ".csv": "pattern", ".tsv": "pattern",
     ".jdx": "jcamp", ".dx": "jcamp", ".jcamp": "jcamp", ".mpt": "mpt", ".dta": "dta",
-    ".tif": "tiff", ".tiff": "tiff",
+    ".tif": "tiff", ".tiff": "tiff", ".fits": "fits", ".fit": "fits", ".fts": "fits",
 }
 
 
@@ -59,6 +61,8 @@ def _sniff(path: Path) -> str | None:
     """Format from the file's first bytes, for files whose extension does not say."""
     with open(path, "rb") as fh:
         head = fh.read(4096)
+    if head.startswith(b"SIMPLE  ="):
+        return "fits"
     if head[:4] in (b"II*\x00", b"MM\x00*"):
         return "tiff"
     text = head.decode("latin-1", errors="replace")
@@ -133,6 +137,7 @@ def read(path: str | Path, kind: str | None = None, **options: Any) -> Dataset:
 
 __all__ = [
     "READERS",
+    "AstroImage",
     "Dataset",
     "Echem",
     "Image",
@@ -157,10 +162,12 @@ __all__ = [
     "read",
     "read_cif",
     "read_dta",
+    "read_fits",
     "read_jcamp",
     "read_mpt",
     "read_pattern",
     "read_poscar",
     "read_tiff",
     "read_xyz",
+    "write_fits_image",
 ]
