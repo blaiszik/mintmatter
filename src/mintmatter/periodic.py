@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 from matplotlib.axes import Axes
-from matplotlib.colors import Normalize, to_hex
+from matplotlib.colors import LogNorm, Normalize, to_hex
 from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
 from matplotlib.patheffects import withStroke
 from mintfig._explain.core import PT_TO_MM
@@ -607,6 +607,7 @@ def periodic_table(
     x_label: str | None = None,
     y_label: str | None = None,
     parity_line: bool = False,
+    log: bool = False,
 ) -> Any:
     """An 18-column periodic table supporting heatmaps, splits, histograms, and scatter tiles.
 
@@ -620,6 +621,8 @@ def periodic_table(
     * nested ``(x_seq, y_seq)`` tuples or ``[(x, y), ...]`` pair lists (or ``tile_mode="scatter"``):
       miniature scatter plots sharing ``x_range``/``y_range``, optionally with a ``y = x``
       ``parity_line=True`` reference diagonal.
+
+    ``log=True`` colours scalars and split tiles on a log scale, for counts that span decades.
     """
     if not isinstance(values, Mapping):
         fail(
@@ -862,6 +865,8 @@ def periodic_table(
         fail(f"vmin={lo:g} is not below vmax={hi:g}.", "Pass vmin < vmax, or leave them unset for the data range.")
     if hi == lo:
         hi = lo + 1.0
+    if log and lo <= 0:
+        fail(f"log=True needs values above zero, got {lo:g}.", "Drop zeros (or set them to None), pass vmin above zero, or use log=False.")
 
     mapped_syms = (
         data
@@ -1149,7 +1154,7 @@ def periodic_table(
         w_mm, h_mm = m.axes_mm(ax)
         pitch = min(w_mm / (_X1 - _X0), h_mm / (rows_top + 0.3))
         cmap = seq_cmap(m, "mintmatter_ptable")
-        norm = Normalize(vmin=lo, vmax=hi)
+        norm = LogNorm(vmin=lo, vmax=hi) if log else Normalize(vmin=lo, vmax=hi)
         shown = [e for e in ELEMENTS if f_block or e[2] < 7]
 
         # How much fits in a tile: symbol and value (scalar mode); symbol only; or, when
@@ -1396,8 +1401,21 @@ def periodic_table(
             for i in range(steps):
                 ax.add_patch(Rectangle((x0 + bar_w * i / steps, bar_y), bar_w / steps * 1.02, bar_h,
                                        facecolor=cmap((i + 0.5) / steps), edgecolor="none", zorder=3))  # fmt: skip
-            for frac, ha in ((0.0, "left"), (0.5, "center"), (1.0, "right")):
-                ax.text(x0 + frac * bar_w, bar_y - 0.08, _fmt(lo + frac * (hi - lo), fmt), ha=ha, va="top",
+            marks = [(0.0, lo, "left"), (0.5, lo + 0.5 * (hi - lo), "center"), (1.0, hi, "right")]
+            if log:  # the ends, and the powers of ten whose measured labels fit between them
+                def label_w(v: float) -> float:
+                    return m.text_mm(_fmt(v, fmt), m.tick_pt) / (bar_w * pitch)
+
+                gap = m.text_mm("00", m.tick_pt) / (bar_w * pitch)
+                inner, left, right = [], label_w(lo) + gap, 1.0 - label_w(hi) - gap
+                for k in range(math.ceil(math.log10(lo)), math.floor(math.log10(hi)) + 1):
+                    at, half = float(norm(10.0**k)), label_w(10.0**k) / 2
+                    if at - half >= left and at + half <= right:
+                        inner.append((at, 10.0**k, "center"))
+                        left = at + half + gap
+                marks = [marks[0], *inner, marks[2]]
+            for frac, at, ha in marks:
+                ax.text(x0 + frac * bar_w, bar_y - 0.08, _fmt(at, fmt), ha=ha, va="top",
                         fontsize=m.tick_pt, color=m.theme.ink, zorder=5)  # fmt: skip
 
             if resolved_mode == "split":
@@ -1431,6 +1449,8 @@ def periodic_table(
     note_parts.append("grey tiles: no data")
     if hi_set:
         note_parts.append("outlined: highlighted elements")
+    if log and resolved_mode in ("scalar", "split"):
+        note_parts.append("log colour scale")
     if clipped:
         note_parts.append(f"ramp clipped at {_fmt(lo, fmt)} to {_fmt(hi, fmt)}")
     note = "; ".join(note_parts)

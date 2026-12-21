@@ -47,8 +47,10 @@ Exit codes: `0` ship, `1` fix, `2` error. Errors carry a `fix_hint`; under `--js
 | How does the structure change while cycling? | `matter.operando_contour` | `two_theta, scan_time, intensity_2d, voltage` | |
 | What is the structure, the coordination, the view down an axis? | `matter.crystal` (`zone_axis=`) | `coords, symbols` | CIF, POSCAR, extXYZ |
 | What does the molecule look like in 3D? | `matter.molecule3d` | `coords, symbols` | XYZ |
+| What do these molecules look like side by side, at one scale? | `matter.specimens` | `items` | |
 | What is the skeletal formula? | `matter.molecule` | `atoms, bonds` | |
 | Which bands or functional groups (FTIR, Raman, UV-vis, NMR)? | `matter.spectrum` | `x, series` | JCAMP-DX |
+| Which colours are missing from visible light? | `matter.spectrum_strip` | `wavelength_nm, intensity` | |
 | Which chemical states, in what proportion? | `matter.xps` | `binding_energy, raw_counts, background` | |
 | What oxidation state; where is the edge? | `matter.xanes` | `energy, mu` | spectrum |
 | Which neighbours at what distance (EXAFS)? | `matter.exafs` | `x, y` | |
@@ -67,6 +69,7 @@ Exit codes: `0` ship, `1` fix, `2` error. Errors carry a `fix_hint`; under `--js
 | What is the activation energy? | `matter.arrhenius` | `series` | |
 | Which material wins on two properties at once? | `matter.ashby` | `families` | |
 | Which candidates are on the Pareto front of a screen? | `matter.chem_space` | `x_vals, y_vals` | |
+| Which nuclides are stable? | `matter.nuclides` | `protons, neutrons, half_life_s` | |
 | How does a property vary across the elements? | `matter.periodic_table` | `values` | |
 | Is the model accurate? | `matter.parity` | `y_true, y_pred` | |
 | Is the model accurate over 10⁵–10⁶ points? | `matter.parity_density` | `y_true, y_pred` | .npy .npz |
@@ -85,6 +88,16 @@ Exit codes: `0` ship, `1` fix, `2` error. Errors carry a `fix_hint`; under `--js
 | What does the microstructure look like; what lattice spacing? | `matter.micrograph` | `image` | TIFF, PNG |
 | Where is each element? | `matter.eds_map` | `maps` | |
 | How does composition change across an interface? | `matter.line_profile` | `distance, profiles` | |
+| What does the source look like on the sky? | `matter.cutout` | `image` | FITS |
+| Is there a transit or periodic dip? | `matter.light_curve` | `time, flux` | |
+| Which lines, at what redshift? | `matter.astro_spectrum` | `wavelength, flux` | |
+| How old is the cluster (CMD, H–R)? | `matter.hr_diagram` | `color_or_teff, mag_or_lum` | |
+| Where on the sky are the sources? | `matter.sky_map` | `ra_deg, dec_deg` | |
+| How do the bands disperse (ARPES)? | `matter.arpes` | `k, energy, intensity` | |
+| What coercive field and remanence? | `matter.hysteresis` | `field, polarization` | |
+| Is there a peak over the background (HEP)? | `matter.hist_ratio` | `bin_edges, data_counts, model_components` | |
+| Where does the qubit state go? | `matter.bloch` | `trajectory` | |
+| How well are the parameters constrained (MCMC)? | `matter.corner` | `samples, param_names` | |
 
 `mintmatter kinds` lists what is installed; `mintmatter schema <kind>` gives every argument with
 its type, default and an example that builds.

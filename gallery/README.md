@@ -14,7 +14,9 @@ source line says which. Run the commands from the repository root.
 | [Slides and dark talks](#slides-and-dark-talks) | 16:9 / 4:3 region layout, 18 pt typography, and `obsidian` presentation slides | Slide targets, Plates A, 07, 13 |
 | [Reviewer sheet and prototype rebuilds](#reviewer-sheet-and-prototype-rebuilds) | Automated `mm.review` / `mm.fix` annotations and the 17 rebuilt prototype plates | Plate C, Before & after |
 | [pymatviz integration and new panels](#pymatviz-integration-and-new-panels) | MatterViz widget handoff, MD trajectory extraction, split/hist/scatter periodic tables, `chem_pot`, `brillouin_zone`, `cumulative_error`, `spacegroup_bar`, and Plotly reviewer sheets | Plates I, J, K |
-| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–K & 01–17 |
+| [Field notes and big pictures](#field-notes-and-big-pictures) | OMol25 and OPoly26 specimens in clay, the solar spectrum, and the chart of nuclides | Plates R, S |
+| [Physics & astrophysics](#physics--astrophysics) | Pure-Python FITS cutouts, transit light curves, redshifted spectra, Gaia CMDs, Mollweide sky maps, ARPES + MDC/EDC, M(H) hysteresis, HEP mass+pull histograms, 3D Bloch spheres, and MCMC corner plots | Plates N, O |
+| [Full plate index](#full-plate-index) | Complete reference tables, exact mm dimensions, and commands for all plates | Plates A–K, N, O, R, S & 01–17 |
 
 ---
 
@@ -226,9 +228,63 @@ Script: [`plate_k_plotly_review.py`](plate_k_plotly_review.py)
 
 ---
 
+## Field notes and big pictures
+
+Posters made with `mint.poster` and three new kinds: `mm.specimens` (many structures, one scale),
+`mm.spectrum_strip` and `mm.nuclides`. The data are real and vendored in
+[`data/iconic/`](data/iconic/) with a manifest of sources, licences, hashes and dates.
+
+### Plate R — field notes from OMol25 and OPoly26
+
+`style="fieldnotes"` with `render_style="clay"`: matte grey atoms, and colour only for the ones that matter.
+Structures and counts come from ColabFit's open copies of the two datasets: a random sample of 5,600
+OMol25 molecules, and the first 12,000 rows of OPoly26's validation split.
+
+| | |
+| :---: | :---: |
+| <img src="output/plate_r_field_notes/r1_metal_cages.png" width="400" alt="Twelve metals in OMol25, each in its own cage"><br>Twelve metals in OMol25, each in its own cage | <img src="output/plate_r_field_notes/r2_elements.png" width="400" alt="82 elements met by a 5,600-molecule sample of OMol25"><br>82 elements met by a 5,600-molecule sample of OMol25 |
+| <img src="output/plate_r_field_notes/r3_held_by_oxygen.png" width="400" alt="Sodium, potassium and calcium ions in OPoly26"><br>Sodium, potassium and calcium ions in OPoly26 | <img src="output/plate_r_field_notes/r4_six_polymers.png" width="400" alt="Six pieces of soft matter from OPoly26"><br>Six pieces of soft matter from OPoly26 |
+| <img src="output/plate_r_field_notes/r5_sulfur_chain.png" width="400" alt="One 6 nm polymer chain, lined with sulfur"><br>One 6 nm polymer chain, lined with sulfur |  |
+
+Script: [`plate_r_field_notes.py`](plate_r_field_notes.py)
+
+### Plate S — sunlight and nuclei
+
+| | |
+| :---: | :---: |
+| <img src="output/plate_s_sun_and_nuclei/s1_missing_colours.png" width="400" alt="The solar spectrum, folded into 10 nm rows"><br>The solar spectrum, folded into 10 nm rows | <img src="output/plate_s_sun_and_nuclei/s2_valley_of_stability.png" width="400" alt="3,340 nuclides coloured by half-life"><br>3,340 nuclides coloured by half-life |
+
+Script: [`plate_s_sun_and_nuclei.py`](plate_s_sun_and_nuclei.py)
+
+---
+
+## Physics & astrophysics
+
+Ten physical-science panels (`cutout`, `light_curve`, `astro_spectrum`, `hr_diagram`, `sky_map`, `arpes`, `hysteresis`, `hist_ratio`, `bloch`, `corner`), a zero-dependency pure-Python FITS reader (`mm.read` / `mm.read_fits`), ten domain audit rules (`rules/astro.py`, `rules/physics.py`), and verified `aas` (`apj`/`aj`/`apjl`), `mnras`, `aip` (`apl`/`jap`/`jcp`), and `aps` (`prl`/`prb`/`prx`/`pra`–`rmp`) journal presets.
+
+### Multi-wavelength astrophysics — ApJ double (178.0 × 182.3 mm) & 16:9 obsidian slide
+
+Each panel carries a one-line finding computed from its own data. Two panels are real data, vendored with a manifest in [`data/astro/`](data/astro/): the TESS transit of WASP-18 b with a fitted limb-darkened model and residuals, and the Gaia DR3 colour–magnitude diagram of M67 with PARSEC isochrones (the best-fitting age in accent). The FITS cutout (round-tripped via `mm.read`: `asinh` stretch, 5" scale bar, beam ellipse, N/E compass) and the redshifted ($z = 0.12$) emission-line spectrum are synthetic and labelled so. The dark 16:9 slide is a log-density Mollweide map of 25,000 random Gaia DR3 sources in Galactic coordinates.
+See also: [ApJ manuscript twin](output/plate_n_astrophysics/plate_n_apj_manuscript.png) · [caption](output/plate_n_astrophysics/caption.txt) · [`plate_n_astrophysics.py`](plate_n_astrophysics.py)
+
+![Plate N: four-panel ApJ astrophysics plate from a FITS cutout, transit light curve, emission spectrum, and Gaia CMD](output/plate_n_astrophysics/plate_n_apj_explain.png)
+
+![Plate N dark slide: 16:9 obsidian Mollweide density map of Gaia DR3 sources concentrated on the Galactic plane](output/plate_n_astrophysics/plate_n_skymap_dark.png)
+
+### Condensed-matter, HEP, quantum & Bayesian physics — PRL double (179.3 × 210.0 mm) & dark MCMC corner figure
+
+Surface-state ARPES dispersion with MDC/EDC marginals, ferromagnetic $M(H)$ hysteresis loop ($H_c$, $M_r$ computed), diphoton invariant-mass stacked histogram with Garwood Poisson errors and $(D - M)/\sigma$ pull panel ($\chi^2/\text{ndf}$ computed), and a 3D damped single-qubit Bloch sphere trajectory (final Bloch-vector length $|\mathbf{r}|$ computed), paired with a dark `obsidian` cosmological MCMC corner plot ($H_0, \Omega_m, \sigma_8$) with square cells. Each panel title states its finding from computed facts; all data here are fixed-seed synthetic and the source line says so.
+See also: [PRL manuscript twin](output/plate_o_physics/plate_o_prl_manuscript.png) · [caption](output/plate_o_physics/caption.txt) · [`plate_o_physics.py`](plate_o_physics.py)
+
+![Plate O: four-panel PRL physics plate covering ARPES, M(H) hysteresis, HEP diphoton pulls, and 3D Bloch sphere](output/plate_o_physics/plate_o_prl_explain.png)
+
+![Plate O dark figure: obsidian cosmological MCMC corner plot with square cells](output/plate_o_physics/plate_o_corner_obsidian.png)
+
+---
+
 ## Full plate index
 
-### The eleven library plates (A–K)
+### The library plates (A–K, N, O, R, S)
 
 Each is its own script and writes into `output/`. Widths are the journal's column preset;
 heights are those of the current files.
@@ -246,6 +302,10 @@ heights are those of the current files.
 | I | [explain](output/plate_i_pymatviz_explain.png), [manuscript](output/plate_i_pymatviz_manuscript.png), [trajectory MD](output/plate_i_trajectory_md.png), [camera handoff](output/plate_i_camera_handoff.png) | Nature, double | 183.0 × 143.0; 183.0 × 119.5; 183.0 × 84.2; 183.0 × 77.7 | MatterViz widget handoff (`from_pymatviz`), single `TrajectoryWidget` → crystal + RDF + MSD, and 3D `camera_position` `[001]` / `[111]` handoff | `.venv/bin/python gallery/plate_i_pymatviz_widgets.py` |
 | J | [splits](output/plate_j_ptable_splits.png), [hists](output/plate_j_ptable_hists.png), [scatter](output/plate_j_ptable_scatter.png), [chem_pot + BZ](output/plate_j_chem_pot_bz.png), [dark slide](output/plate_j_chem_pot_bz_dark.png), [ECDF + spg](output/plate_j_cumulative_spacegroup.png) | Nature, double; screen `slide`, `obsidian` | 183.0 × 151.0; 183.0 × 83.8; 183.0 × 83.8; 183.0 × 84.0; 240.0 × 104.9; 183.0 × 80.3 | Split-tile, histogram, and parity-scatter periodic tables; Li–Co–O `chem_pot` + FCC Si `brillouin_zone` (light & dark); `cumulative_error` + 7-system `spacegroup_bar` | `.venv/bin/python gallery/plate_j_pymatviz_panels.py` |
 | K | [parity review](output/plate_k_plotly_parity_review.png), [multi-subplot review](output/plate_k_plotly_multi_review.png) | Science, full | 184.0 × 164.8; 184.0 × 138.3 | Before/after `mm.review(..., fixed=True)` on single-panel and 2-subplot `pymatviz`-style Plotly figures (`Jet` → `Viridis`, 1:1 square parity, targeted subplot repair) | `.venv/bin/python gallery/plate_k_plotly_review.py` |
+| N | [ApJ explain](output/plate_n_astrophysics/plate_n_apj_explain.png), [ApJ manuscript](output/plate_n_astrophysics/plate_n_apj_manuscript.png), [dark sky slide](output/plate_n_astrophysics/plate_n_skymap_dark.png) | AAS / ApJ double; `slide_16x9` `full`, `obsidian` | 178.0 × 182.3; 178.0 × 151.4; 311.5 × 167.6 | FITS cutout via `mm.read`, TESS transit `light_curve` with fit and residuals, `astro_spectrum`, Gaia DR3 M67 `hr_diagram` with PARSEC isochrones, and Galactic log-density Mollweide `sky_map` | `.venv/bin/python gallery/plate_n_astrophysics.py` |
+| O | [PRL explain](output/plate_o_physics/plate_o_prl_explain.png), [PRL manuscript](output/plate_o_physics/plate_o_prl_manuscript.png), [dark corner figure](output/plate_o_physics/plate_o_corner_obsidian.png) | APS / PRL double; 115 mm, `obsidian` | 179.3 × 210.0; 179.3 × 173.8; 115.0 × 135.0 | `arpes` + MDC/EDC, ferromagnetic `hysteresis`, HEP `hist_ratio` + Garwood errors & pulls, 3D `bloch` sphere, and cosmological MCMC `corner` plot | `.venv/bin/python gallery/plate_o_physics.py` |
+| R | [r1](output/plate_r_field_notes/r1_metal_cages.png), [r2](output/plate_r_field_notes/r2_elements.png), [r3](output/plate_r_field_notes/r3_held_by_oxygen.png), [r4](output/plate_r_field_notes/r4_six_polymers.png), [r5](output/plate_r_field_notes/r5_sulfur_chain.png) | Poster | 1600 or 1920 px wide | OMol25 and OPoly26 structures drawn at one scale | `python gallery/plate_r_field_notes.py` |
+| S | [s1](output/plate_s_sun_and_nuclei/s1_missing_colours.png), [s2](output/plate_s_sun_and_nuclei/s2_valley_of_stability.png) | Poster | 1600 px wide | A measured solar spectrum and every nuclide in NUBASE2020 | `python gallery/plate_s_sun_and_nuclei.py` |
 
 ### The 17 rebuilt showcase plates (01–17)
 

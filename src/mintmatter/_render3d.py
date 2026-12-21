@@ -34,7 +34,11 @@ RenderStyle = Literal[
     "patent",
     "risograph",
     "starlight",
+    "clay",
 ]
+
+#: Unglazed grey for every atom a clay render does not colour (light and dark grounds).
+CLAY_RGB: tuple[str, str] = ("#A9A596", "#8C93A3")
 
 INK_STYLES: frozenset[str] = frozenset({"ink", "ink_wash", "stipple", "patent", "risograph"})
 LUMINOUS_STYLES: frozenset[str] = frozenset({"starlight"})
@@ -48,6 +52,7 @@ ALL_RENDER_STYLES: tuple[str, ...] = (
     "patent",
     "risograph",
     "starlight",
+    "clay",
 )
 
 # Rich, deeply saturated celestial neon/starlight hues (high chroma so rims glow without washing white).
@@ -179,8 +184,16 @@ def element_color_radius(
     custom_colors: dict[str, str] | None = None,
     *,
     dark: bool = False,
+    clay: bool = False,
 ) -> tuple[np.ndarray, float]:
-    """Return ``(rgb_float3, radius)`` for an element symbol (or a tag such as ``C_top``)."""
+    """Return ``(rgb_float3, radius)`` for an element symbol (or a tag such as ``C_top``).
+
+    ``clay`` leaves every element plain grey except those named in ``custom_colors``.
+    """
+    if clay:
+        rad = (EDITORIAL_ELEMENTS.get(symbol) or EDITORIAL_ELEMENTS.get(_element_of(symbol)) or ("", 0.64))[1]
+        named = (custom_colors or {}).get(symbol) or (custom_colors or {}).get(_element_of(symbol))
+        return np.asarray(to_rgb(named or CLAY_RGB[dark]), dtype=np.float32), float(rad)
     entry = EDITORIAL_ELEMENTS.get(symbol) or EDITORIAL_ELEMENTS.get(_element_of(symbol))
     base_hex, rad = entry if entry is not None else ("#5C6B73", 0.64)
     if dark and symbol == "C":
@@ -203,6 +216,7 @@ def display_radii(symbols: Sequence[str], style: RenderStyle, radius_scale: floa
         "patent": 0.82 / 0.58,
         "risograph": 0.94 / 0.58,
         "starlight": 0.88 / 0.58,
+        "clay": 1.06 / 0.58,
     }.get(style, 1.0)
     return np.asarray([element_color_radius(s)[1] * radius_scale * factor for s in symbols])
 
@@ -1116,6 +1130,7 @@ def render_structure_3d(
     rgbs: list[np.ndarray] = []
     radii: list[float] = []
     is_metal: list[bool] = []
+    glazed: list[bool] = []  # clay: the atoms given a colour are glossy, the rest stay matte
     style_rad_factor = {
         "cpk": 1.48 / 0.58,
         "chimerax": 0.96 / 0.58,
@@ -1125,11 +1140,13 @@ def render_structure_3d(
         "patent": 0.82 / 0.58,
         "risograph": 0.94 / 0.58,
         "starlight": 0.88 / 0.58,
+        "clay": 1.06 / 0.58,
     }.get(style, 1.0)
     for sym in symbols:
-        c, r = element_color_radius(sym, atom_colors, dark=dark or is_luminous)
+        c, r = element_color_radius(sym, atom_colors, dark=dark or is_luminous, clay=style == "clay")
         rgbs.append(_starlight_rgb(sym, c, atom_colors) if is_luminous else c)
-        is_metal.append(sym in METALLIC_ELEMENTS)
+        is_metal.append(sym in METALLIC_ELEMENTS and style != "clay")
+        glazed.append(style == "clay" and any(k in (atom_colors or {}) for k in (sym, _element_of(sym))))
         radii.append(r * radius_scale * style_rad_factor)
     radii_arr = np.asarray(radii, dtype=np.float64)
 
@@ -1224,6 +1241,8 @@ def render_structure_3d(
         spec_pow, spec_str, amb, rim = 28.0, 0.28, 0.30, 0.16
     elif style == "cpk":
         spec_pow, spec_str, amb, rim = 22.0, 0.24, 0.28, 0.14
+    elif style == "clay":  # unglazed: one broad soft highlight, deep falloff, no rim light
+        spec_pow, spec_str, amb, rim = 9.0, 0.36, 0.20, 0.0
     else:  # vesta glossy
         spec_pow, spec_str, amb, rim = 52.0, 0.48, 0.26, 0.19
 
@@ -1310,10 +1329,10 @@ def render_structure_3d(
                 rgbs[idx],
                 key_dir=key_dir,
                 fill_dir=fill_dir,
-                spec_power=spec_pow,
-                spec_strength=spec_str,
-                ambient=amb,
-                rim_strength=rim,
+                spec_power=64.0 if glazed[idx] else spec_pow,
+                spec_strength=0.80 if glazed[idx] else spec_str,
+                ambient=0.30 if glazed[idx] else amb,
+                rim_strength=0.12 if glazed[idx] else rim,
                 metallic=is_metal[idx],
             )
         zb_slice[vis] = z_pix[vis]
@@ -1401,7 +1420,7 @@ def render_structure_3d(
         img[obj_mask, :3] = img[obj_mask, :3] * (1.0 - fog[obj_mask, None]) + bg_rgb[None, :] * fog[obj_mask, None]
 
     # 5. Smooth anti-aliased depth-discontinuity ink silhouettes (luminous uses glowing Fresnel rim instead)
-    eff_sil = 0.0 if is_luminous else (max(silhouette_strength, 0.96) if is_ink else silhouette_strength)
+    eff_sil = 0.0 if is_luminous else 0.30 * silhouette_strength if style == "clay" else (max(silhouette_strength, 0.96) if is_ink else silhouette_strength)
     if eff_sil > 0.0 and np.any(obj_mask):
         sil_scale = 0.85 if style == "ink_wash" else (0.76 if is_ink else 0.70)
         r_sil = max(1, round(silhouette_px * ss * sil_scale))

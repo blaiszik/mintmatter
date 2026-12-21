@@ -1518,7 +1518,7 @@ def _cell_edges(cell: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
 
 def _tag_colour(tag: str, colours: Mapping[str, str] | None, dark: bool, *, style: str | None = None) -> str:
     c_dict = dict(colours) if colours else None
-    base = element_color_radius(tag, c_dict, dark=dark)[0]
+    base = element_color_radius(tag, c_dict, dark=dark, clay=style == "clay")[0]
     if style in LUMINOUS_STYLES:
         return to_hex(_starlight_rgb(tag, base, c_dict))
     return to_hex(base)
@@ -2119,6 +2119,8 @@ def _structure_panel(
     def word(tag: str) -> str:
         if colours and tag in colours:
             return _colour_word(colours[tag])
+        if style == "clay":
+            return "grey clay"
         return _FIXED_COLOUR_WORDS.get(tag) or _colour_word(_tag_colour(tag, None, False))
 
     # Headers draw Unicode subscripts (P4₂/mnm) but not a combining overbar, so a

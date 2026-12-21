@@ -1230,7 +1230,7 @@ def test_cold_import_subprocess_has_zero_optional_deps_and_lazy_pymatviz() -> No
 
 
 def test_pyproject_optional_dependencies_prevent_dependency_hell() -> None:
-    import tomllib
+    tomllib = pytest.importorskip("tomllib", reason="standard library from Python 3.11")
 
     pyproject = Path(mm.__file__).resolve().parents[2] / "pyproject.toml"
     cfg = tomllib.loads(pyproject.read_text("utf-8"))

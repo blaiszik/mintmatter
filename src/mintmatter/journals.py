@@ -107,13 +107,26 @@ MATTER_JOURNALS: dict[str, JournalProfile] = {
     "rsc": JournalProfile(
         "rsc", "Royal Society of Chemistry (EES, Chem. Sci.)", default_style="nordic", legend_keys="paren"
     ),
-    "aps": JournalProfile("aps", "APS (Phys. Rev. B, PRL)", default_style="editorial", legend_keys="paren"),
+    "aps": JournalProfile(
+        "aps", "APS (Phys. Rev. Lett., PRB, PRX, PRA, PRD)", default_style="editorial", legend_keys="paren"
+    ),
+    "aas": JournalProfile(
+        "aas", "AAS Journals (ApJ, ApJL, ApJS, AJ)", default_style="editorial", legend_keys="paren"
+    ),
+    "mnras": JournalProfile(
+        "mnras", "MNRAS (Monthly Notices of the RAS)", default_style="paper", legend_keys="paren"
+    ),
+    "aip": JournalProfile(
+        "aip", "AIP Publishing (APL, JAP, JCP)", default_style="monograph", legend_keys="paren"
+    ),
 }
 
 JOURNAL_ALIASES: dict[str, str] = {
     "nature_materials": "nature",
     "nature_energy": "nature",
     "nature_catalysis": "nature",
+    "nature_physics": "nature",
+    "nature_astronomy": "nature",
     "npg": "nature",
     "jacs": "acs",
     "chem_mater": "acs",
@@ -125,6 +138,21 @@ JOURNAL_ALIASES: dict[str, str] = {
     "chem_sci": "rsc",
     "prb": "aps",
     "prl": "aps",
+    "pra": "aps",
+    "prc": "aps",
+    "prd": "aps",
+    "pre": "aps",
+    "prx": "aps",
+    "rmp": "aps",
+    "apj": "aas",
+    "apjl": "aas",
+    "apjs": "aas",
+    "aj": "aas",
+    "psj": "aas",
+    "apl": "aip",
+    "jap": "aip",
+    "jcp": "aip",
+    "rsi": "aip",
     **SLIDE_ALIASES,
 }
 

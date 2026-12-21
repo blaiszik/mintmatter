@@ -20,6 +20,7 @@ from typing import Any
 from matplotlib.figure import Figure
 
 from . import (
+    astro,
     battery,
     crosspanel,
     diffraction,
@@ -28,6 +29,7 @@ from . import (
     general,
     microscopy,
     parity,
+    physics,
     spectroscopy,
     thermo,
 )
@@ -47,7 +49,20 @@ __all__ = [
     "run_rules",
 ]
 
-_FAMILIES = (general, spectroscopy, diffraction, microscopy, electrochem, battery, electronic, thermo, parity, crosspanel)
+_FAMILIES = (
+    general,
+    spectroscopy,
+    diffraction,
+    microscopy,
+    electrochem,
+    battery,
+    electronic,
+    thermo,
+    parity,
+    crosspanel,
+    astro,
+    physics,
+)
 
 
 def rule_table() -> list[dict[str, Any]]:

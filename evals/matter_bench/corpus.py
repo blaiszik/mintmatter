@@ -525,6 +525,23 @@ def tampered_aspect(kind: str) -> Any:
     return exp.fig
 
 
+def tampered_axis_direction(kind: str, axis: str) -> Any:
+    """Flip one axis after rendering: magnitudes drawn brighter-down, or RA increasing to the right."""
+    exp = _render(_MATTER_KINDS[f"matter.{kind}"].builder(**_example(kind)))
+    ax = _first_matter_axes(exp, kind)
+    (ax.invert_yaxis if axis == "y" else ax.invert_xaxis)()
+    return exp.fig
+
+
+def mm_bloch_outside_sphere() -> Any:
+    return _render(mm.bloch(states=[[1.25, 0.0, 0.0]]))  # |r| > 1 is not a density matrix
+
+
+def mm_hist_zero_errors() -> Any:
+    ex = _example("hist_ratio")
+    return _render(mm.hist_ratio(**{**ex, "data_errors": [0.0] * len(ex["data_counts"])}))
+
+
 def tampered_cmap() -> Any:
     exp = _render(mm.operando_contour(**_example("operando_contour")))
     ax = _first_matter_axes(exp, "operando_contour")
@@ -728,6 +745,27 @@ CASES: list[Case] = [
     _c("tampered_fft_label_removed", "defective", "tampered", "microscopy", ("matter_inset_unlabelled",), tampered_inset_label),
     _c("tampered_ternary_unnormalised", "defective", "tampered", "thermo", ("matter_ternary_not_normalised",), tampered_ternary),
     _c("tampered_hull_units", "defective", "tampered", "thermo", ("matter_hull_units",), tampered_hull_units),
+    # ---- astronomy and physics kinds, defective -----------------------------------------
+    _c("tampered_cmd_magnitude_upright", "defective", "tampered", "astro", ("astro_mag_axis_upright",),
+       lambda: tampered_axis_direction("hr_diagram", "y"), "magnitude axis flipped so brighter is down"),
+    _c("tampered_sky_ra_rightward", "defective", "tampered", "astro", ("astro_ra_direction",),
+       lambda: tampered_axis_direction("sky_map", "x"), "right ascension increasing to the right"),
+    _c("mm_cutout_linear_stretch", "defective", "mintmatter", "astro", ("astro_linear_stretch_clip",),
+       lambda: mm_kind("cutout", stretch="linear")),
+    _c("mm_cutout_no_angular_scale", "defective", "mintmatter", "astro", ("astro_missing_angular_scale",),
+       lambda: mm_kind("cutout", pixel_scale_arcsec=None, beam_arcsec=None)),
+    _c("mm_spectrum_redshift_no_frame", "defective", "mintmatter", "astro", ("astro_missing_redshift_frame",),
+       lambda: mm_kind("astro_spectrum", redshift=0.45, frame=None)),
+    _c("mm_bloch_outside_sphere", "defective", "mintmatter", "physics", ("physics_bloch_unphysical_state",),
+       mm_bloch_outside_sphere),
+    _c("mm_arpes_no_fermi_level", "defective", "mintmatter", "physics", ("physics_arpes_missing_fermi",),
+       lambda: mm_kind("arpes", fermi_energy=None, mdc_e=None)),
+    _c("mm_hist_zero_errors", "defective", "mintmatter", "physics", ("physics_hist_missing_uncertainty",),
+       mm_hist_zero_errors),
+    _c("mm_corner_no_quantiles", "defective", "mintmatter", "physics", ("physics_corner_missing_quantiles",),
+       lambda: mm_kind("corner", quantiles=())),
+    _c("mm_hysteresis_no_units", "defective", "mintmatter", "physics", ("physics_hysteresis_missing_units", "matter_axis_missing_unit"),
+       lambda: mm_kind("hysteresis", field_unit="", y_unit="")),
     # ---- data tier, clean -------------------------------------------------------------
     *[
         _c(f"mm_example_{short}", "clean", "mintmatter", "example", (), partial(mm_kind_example, short),

@@ -1,0 +1,58 @@
+{
+  "files": {
+    "nuclides.csv": {
+      "credit": "NUBASE2020, Kondev et al. 2021, doi:10.1088/1674-1137/abddae",
+      "license": "CC BY 3.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "2a181fd3f76802e515840d6a70ed2f25f230fcf5147df51300b82b43ff4ce80b",
+      "source_url": "https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+      "transform": "ground states; half-lives in seconds",
+      "upstream_sha256": "1585a5eea86c5e17e90307c7e6e786d060049c4039e392a261ff6db977df9859"
+    },
+    "omol25_elements.csv": {
+      "credit": "OMol25, Levine et al. 2025 (arXiv:2505.08762), via ColabFit",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "3e67c1b273ac20e63b37f1ac9c2348e42398d00d9f126dd5f47aeda78e540c37",
+      "source_url": "https://datasets-server.huggingface.co/rows?dataset=colabfit%2FOMol25_train_4M&config=default&split=train&offset={offset}&length=100",
+      "transform": "molecules holding each element, of 5,600 sampled",
+      "upstream_sha256": "84ad25edb22ef651ac5debb937998e8ee7a300d68b44e6381208536c5c13acc0"
+    },
+    "omol25_metals.json": {
+      "credit": "OMol25, Levine et al. 2025 (arXiv:2505.08762), via ColabFit",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "6b6c22e0fa182916c18157d37501a63a7dc463d8701cd3c379841e5bf257475b",
+      "source_url": "https://datasets-server.huggingface.co/rows?dataset=colabfit%2FOMol25_train_4M&config=default&split=train&offset={offset}&length=100",
+      "transform": "12 metal complexes picked from 5,600 sampled molecules",
+      "upstream_sha256": "84ad25edb22ef651ac5debb937998e8ee7a300d68b44e6381208536c5c13acc0"
+    },
+    "opoly26_clusters.json": {
+      "credit": "OPoly26, Levine et al. 2025 (arXiv:2512.23117), via ColabFit",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "395036c96eacc612bec86dd12afb2ff2fc9fc6c2ad8f6453ae1f52bf5f6d2ce1",
+      "source_url": "https://huggingface.co/datasets/colabfit/OPoly26-val/resolve/main/co/co_0.parquet",
+      "transform": "10 structures picked from the first 12,000 validation rows",
+      "upstream_sha256": "2ecb956611b283205a5cbd1873f99401dbb098a46c176ed5b75ea83e4cee03e6"
+    },
+    "opoly26_ions.csv": {
+      "credit": "OPoly26, Levine et al. 2025 (arXiv:2512.23117), via ColabFit",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "5c9bd0818bc7b0002da736531823e34c952143fca5f21311b6eeec692e40c152",
+      "source_url": "https://huggingface.co/datasets/colabfit/OPoly26-val/resolve/main/co/co_0.parquet",
+      "transform": "every Na, K and Ca ion in the first 12,000 validation rows",
+      "upstream_sha256": "2ecb956611b283205a5cbd1873f99401dbb098a46c176ed5b75ea83e4cee03e6"
+    },
+    "sun_visible.csv": {
+      "credit": "TSIS-1 HSRS, Coddington et al. 2021, doi:10.1029/2020GL091709",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "a9b9e29814c84d88982ca91d537eb9068f595b1f7fbb557e27ec4d01f6254c83",
+      "source_url": "https://lasp.colorado.edu/lisird/latis/dap/tsis1_hsrs_p025nm.csv?wavelength,irradiance&wavelength>=390&wavelength<=700",
+      "transform": "390 to 700 nm, every other sample",
+      "upstream_sha256": "9819cd130c9ef31780484ff3f680edf80e1d9a0e46d5487d0db33f475f3b0edd"
+    }
+  }
+}

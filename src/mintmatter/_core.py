@@ -998,7 +998,7 @@ def is_dataset_like(value: Any) -> bool:
     """True for a file path or a :mod:`mintmatter.io` dataset (what ``expand=`` receives)."""
     if isinstance(value, (str, os.PathLike)):
         return True
-    return type(value).__module__ == "mintmatter.io.datasets"
+    return type(value).__module__ in ("mintmatter.io.datasets", "mintmatter.io.fits")
 
 
 def load_dataset(value: Any, expected: type | tuple[type, ...], name: str) -> Any:

@@ -1,27 +1,57 @@
 {
   "summary": {
     "corpus": {
-      "cases": 128,
-      "clean": 68,
-      "defective": 60,
+      "cases": 152,
+      "clean": 82,
+      "defective": 70,
       "by_source": {
         "matplotlib": 37,
-        "mintmatter": 78,
-        "tampered": 13
+        "mintmatter": 100,
+        "tampered": 15
       }
     },
     "rule_recall": {
-      "seeded": 74,
-      "caught": 74,
+      "seeded": 85,
+      "caught": 85,
       "recall": 1.0
     },
-    "cases_fully_caught": 60,
+    "cases_fully_caught": 70,
     "false_positive_rate": 0.0,
     "false_positive_cases": [],
     "per_rule": {
+      "astro_linear_stretch_clip": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "astro_mag_axis_upright": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "astro_missing_angular_scale": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "astro_missing_redshift_frame": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "astro_ra_direction": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
       "matter_axis_missing_unit": {
-        "seeded": 4,
-        "caught": 4,
+        "seeded": 5,
+        "caught": 5,
         "fp_clean": 0,
         "recall": 1.0
       },
@@ -288,6 +318,36 @@
         "caught": 2,
         "fp_clean": 0,
         "recall": 1.0
+      },
+      "physics_arpes_missing_fermi": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "physics_bloch_unphysical_state": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "physics_corner_missing_quantiles": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "physics_hist_missing_uncertainty": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
+      },
+      "physics_hysteresis_missing_units": {
+        "seeded": 1,
+        "caught": 1,
+        "fp_clean": 0,
+        "recall": 1.0
       }
     },
     "natural_claims": {
@@ -369,14 +429,20 @@
       "kinds": 37
     },
     "claims": {
-      "wrong": 265,
-      "caught": 265,
-      "catch_rate": 1.0,
-      "right": 265,
-      "confirmed": 265,
-      "confirm_rate": 1.0,
-      "kinds": 38,
+      "wrong": 343,
+      "caught": 340,
+      "catch_rate": 0.9913,
+      "right": 343,
+      "confirmed": 341,
+      "confirm_rate": 0.9942,
+      "kinds": 52,
       "by_kind": {
+        "arpes": {
+          "wrong": 3,
+          "caught": 3,
+          "right": 3,
+          "confirmed": 3
+        },
         "arrhenius": {
           "wrong": 6,
           "caught": 6,
@@ -389,11 +455,35 @@
           "right": 4,
           "confirmed": 4
         },
+        "astro_spectrum": {
+          "wrong": 3,
+          "caught": 3,
+          "right": 3,
+          "confirmed": 3
+        },
         "band_dos": {
           "wrong": 3,
           "caught": 3,
           "right": 3,
           "confirmed": 3
+        },
+        "bloch": {
+          "wrong": 4,
+          "caught": 4,
+          "right": 4,
+          "confirmed": 4
+        },
+        "brillouin_zone": {
+          "wrong": 6,
+          "caught": 6,
+          "right": 6,
+          "confirmed": 6
+        },
+        "chem_pot": {
+          "wrong": 11,
+          "caught": 11,
+          "right": 11,
+          "confirmed": 11
         },
         "chem_space": {
           "wrong": 3,
@@ -407,11 +497,29 @@
           "right": 6,
           "confirmed": 6
         },
+        "corner": {
+          "wrong": 7,
+          "caught": 5,
+          "right": 7,
+          "confirmed": 5
+        },
         "crystal": {
           "wrong": 12,
           "caught": 12,
           "right": 12,
           "confirmed": 12
+        },
+        "cumulative_error": {
+          "wrong": 20,
+          "caught": 20,
+          "right": 20,
+          "confirmed": 20
+        },
+        "cutout": {
+          "wrong": 3,
+          "caught": 2,
+          "right": 3,
+          "confirmed": 3
         },
         "cv": {
           "wrong": 12,
@@ -449,6 +557,24 @@
           "right": 9,
           "confirmed": 9
         },
+        "hist_ratio": {
+          "wrong": 3,
+          "caught": 3,
+          "right": 3,
+          "confirmed": 3
+        },
+        "hr_diagram": {
+          "wrong": 3,
+          "caught": 3,
+          "right": 3,
+          "confirmed": 3
+        },
+        "hysteresis": {
+          "wrong": 4,
+          "caught": 4,
+          "right": 4,
+          "confirmed": 4
+        },
         "isotherm": {
           "wrong": 6,
           "caught": 6,
@@ -460,6 +586,12 @@
           "caught": 7,
           "right": 7,
           "confirmed": 7
+        },
+        "light_curve": {
+          "wrong": 4,
+          "caught": 4,
+          "right": 4,
+          "confirmed": 4
         },
         "line_profile": {
           "wrong": 8,
@@ -563,6 +695,18 @@
           "right": 4,
           "confirmed": 4
         },
+        "sky_map": {
+          "wrong": 2,
+          "caught": 2,
+          "right": 2,
+          "confirmed": 2
+        },
+        "spacegroup_bar": {
+          "wrong": 5,
+          "caught": 5,
+          "right": 5,
+          "confirmed": 5
+        },
         "spectrum": {
           "wrong": 4,
           "caught": 4,
@@ -606,8 +750,15 @@
           "confirmed": 4
         }
       },
-      "missed": [],
-      "not_confirmed": []
+      "missed": [
+        "Posterior median of H0 is 106 km s⁻¹ Mpc⁻¹",
+        "Posterior 1σ uncertainty of H0 is 0.802 km s⁻¹ Mpc⁻¹",
+        "Dynamic range is 238"
+      ],
+      "not_confirmed": [
+        "Posterior median of H0 is 67.4 km s⁻¹ Mpc⁻¹",
+        "Posterior 1σ uncertainty of H0 is 0.511 km s⁻¹ Mpc⁻¹"
+      ]
     }
   },
   "cases": [
@@ -625,7 +776,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.1
+      "seconds": 0.097
     },
     {
       "case_id": "mpl_xps_ascending_uncalibrated",
@@ -643,7 +794,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.048
+      "seconds": 0.044
     },
     {
       "case_id": "mpl_nmr_ascending",
@@ -659,7 +810,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.03
+      "seconds": 0.028
     },
     {
       "case_id": "mpl_jet_map",
@@ -675,7 +826,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.058
+      "seconds": 0.053
     },
     {
       "case_id": "mpl_rdbu_off_centre",
@@ -691,7 +842,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.064
+      "seconds": 0.059
     },
     {
       "case_id": "mpl_raw_markup",
@@ -707,7 +858,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.038
+      "seconds": 0.036
     },
     {
       "case_id": "mpl_no_units",
@@ -723,7 +874,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.034
+      "seconds": 0.032
     },
     {
       "case_id": "mpl_tem_no_scalebar",
@@ -755,7 +906,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.043
+      "seconds": 0.04
     },
     {
       "case_id": "mpl_tem_clipped",
@@ -771,7 +922,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.036
+      "seconds": 0.032
     },
     {
       "case_id": "mpl_tem_inset_unlabelled",
@@ -787,7 +938,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.046
+      "seconds": 0.04
     },
     {
       "case_id": "mpl_parity_auto_limits",
@@ -803,7 +954,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.033
+      "seconds": 0.031
     },
     {
       "case_id": "mpl_parity_r2_only",
@@ -825,7 +976,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.028
+      "seconds": 0.027
     },
     {
       "case_id": "mpl_nyquist_auto_aspect",
@@ -841,7 +992,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.037
+      "seconds": 0.044
     },
     {
       "case_id": "mpl_nyquist_fit_no_freq",
@@ -859,7 +1010,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.037
+      "seconds": 0.033
     },
     {
       "case_id": "mpl_cv_bare",
@@ -879,7 +1030,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.033
+      "seconds": 0.032
     },
     {
       "case_id": "mpl_xrd_no_radiation",
@@ -895,7 +1046,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.028
+      "seconds": 0.027
     },
     {
       "case_id": "mpl_rietveld_no_difference",
@@ -913,7 +1064,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.043
+      "seconds": 0.037
     },
     {
       "case_id": "mpl_bands_no_fermi",
@@ -929,7 +1080,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.029
+      "seconds": 0.027
     },
     {
       "case_id": "mpl_hull_per_fu",
@@ -945,7 +1096,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.035
+      "seconds": 0.031
     },
     {
       "case_id": "mpl_ftir_clean",
@@ -957,7 +1108,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.044
+      "seconds": 0.042
     },
     {
       "case_id": "mpl_xps_clean",
@@ -969,7 +1120,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.043
+      "seconds": 0.042
     },
     {
       "case_id": "mpl_nmr_clean",
@@ -981,7 +1132,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.029
+      "seconds": 0.028
     },
     {
       "case_id": "mpl_viridis_map",
@@ -993,7 +1144,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.057
+      "seconds": 0.051
     },
     {
       "case_id": "mpl_rdbu_centred",
@@ -1005,7 +1156,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.065
+      "seconds": 0.071
     },
     {
       "case_id": "mpl_markup_clean",
@@ -1017,7 +1168,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.049
+      "seconds": 0.036
     },
     {
       "case_id": "mpl_units_clean",
@@ -1029,7 +1180,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.035
+      "seconds": 0.034
     },
     {
       "case_id": "mpl_bars_unrelated",
@@ -1041,7 +1192,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.033
+      "seconds": 0.032
     },
     {
       "case_id": "mpl_tem_clean",
@@ -1053,7 +1204,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.042
+      "seconds": 0.041
     },
     {
       "case_id": "mpl_parity_clean",
@@ -1065,7 +1216,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.038
+      "seconds": 0.031
     },
     {
       "case_id": "mpl_nyquist_clean",
@@ -1077,7 +1228,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.036
+      "seconds": 0.035
     },
     {
       "case_id": "mpl_nyquist_fit_named",
@@ -1089,7 +1240,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.044
+      "seconds": 0.042
     },
     {
       "case_id": "mpl_cv_clean",
@@ -1101,7 +1252,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.045
+      "seconds": 0.043
     },
     {
       "case_id": "mpl_xrd_clean",
@@ -1113,7 +1264,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.029
+      "seconds": 0.027
     },
     {
       "case_id": "mpl_rietveld_clean",
@@ -1125,7 +1276,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.045
+      "seconds": 0.044
     },
     {
       "case_id": "mpl_bands_clean",
@@ -1137,7 +1288,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.034
+      "seconds": 0.028
     },
     {
       "case_id": "mpl_hull_clean",
@@ -1149,7 +1300,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.032
+      "seconds": 0.029
     },
     {
       "case_id": "mm_spectrum_wrong_modality",
@@ -1183,7 +1334,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.115
+      "seconds": 0.121
     },
     {
       "case_id": "mm_xps_no_calibration",
@@ -1199,7 +1350,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.102
+      "seconds": 0.106
     },
     {
       "case_id": "mm_xrd_no_radiation",
@@ -1215,7 +1366,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.121
+      "seconds": 0.137
     },
     {
       "case_id": "mm_xrd_misindexed",
@@ -1231,7 +1382,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.13
+      "seconds": 0.146
     },
     {
       "case_id": "mm_cv_missing_metadata",
@@ -1251,7 +1402,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.099
+      "seconds": 0.128
     },
     {
       "case_id": "mm_nyquist_supplied_fit",
@@ -1269,7 +1420,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.104
+      "seconds": 0.103
     },
     {
       "case_id": "mm_micrograph_clipped",
@@ -1285,7 +1436,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.053
+      "seconds": 0.063
     },
     {
       "case_id": "mm_parity_no_units",
@@ -1303,7 +1454,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.13
+      "seconds": 0.129
     },
     {
       "case_id": "mm_band_window_misses_ef",
@@ -1319,7 +1470,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.096
+      "seconds": 0.094
     },
     {
       "case_id": "mm_band_gap_title_wrong",
@@ -1335,7 +1486,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.108
+      "seconds": 0.092
     },
     {
       "case_id": "mm_fact_mismatch",
@@ -1351,7 +1502,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.13
+      "seconds": 0.156
     },
     {
       "case_id": "mm_cross_exafs_vs_model",
@@ -1367,7 +1518,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.619
+      "seconds": 0.877
     },
     {
       "case_id": "mm_cross_cell_vs_xrd",
@@ -1383,7 +1534,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.633
+      "seconds": 1.93
     },
     {
       "case_id": "mm_cross_cell_vs_fringe",
@@ -1399,7 +1550,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.154
+      "seconds": 0.483
     },
     {
       "case_id": "mm_cross_xrd_vs_fringe",
@@ -1415,7 +1566,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.204
+      "seconds": 0.438
     },
     {
       "case_id": "mm_cross_band_vs_optical",
@@ -1431,7 +1582,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.149
+      "seconds": 0.249
     },
     {
       "case_id": "mm_cross_same_sample",
@@ -1447,7 +1598,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.189
+      "seconds": 0.259
     },
     {
       "case_id": "mm_tafel_narrow_window",
@@ -1463,7 +1614,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.139
+      "seconds": 0.255
     },
     {
       "case_id": "mm_cycling_branches_swapped",
@@ -1479,7 +1630,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.174
+      "seconds": 0.29
     },
     {
       "case_id": "mm_gcd_branches_swapped",
@@ -1495,7 +1646,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.144
+      "seconds": 0.237
     },
     {
       "case_id": "mm_phonon_axis_from_zero",
@@ -1511,7 +1662,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.076
+      "seconds": 0.104
     },
     {
       "case_id": "mm_parity_density_no_units",
@@ -1529,7 +1680,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.104
+      "seconds": 0.135
     },
     {
       "case_id": "mm_msd_subdiffusive",
@@ -1545,7 +1696,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.133
+      "seconds": 0.189
     },
     {
       "case_id": "mm_cross_gcd_vs_cycling",
@@ -1561,7 +1712,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.241
+      "seconds": 0.331
     },
     {
       "case_id": "mm_cross_capacity_units",
@@ -1577,7 +1728,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.21
+      "seconds": 0.308
     },
     {
       "case_id": "mm_cross_overpotential_scale",
@@ -1593,7 +1744,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.286
+      "seconds": 0.474
     },
     {
       "case_id": "tampered_parity_density_limits",
@@ -1609,7 +1760,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.152
+      "seconds": 0.213
     },
     {
       "case_id": "tampered_scalebar_label",
@@ -1625,7 +1776,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.137
+      "seconds": 0.245
     },
     {
       "case_id": "tampered_micrograph_aspect",
@@ -1641,7 +1792,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.169
+      "seconds": 0.291
     },
     {
       "case_id": "tampered_nyquist_aspect",
@@ -1657,7 +1808,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.169
+      "seconds": 0.281
     },
     {
       "case_id": "tampered_parity_limits",
@@ -1673,7 +1824,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.189
+      "seconds": 0.287
     },
     {
       "case_id": "tampered_operando_jet",
@@ -1689,7 +1840,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.12
+      "seconds": 0.194
     },
     {
       "case_id": "tampered_scalebar_removed",
@@ -1705,7 +1856,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.139
+      "seconds": 0.268
     },
     {
       "case_id": "tampered_parity_no_n",
@@ -1721,7 +1872,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.156
+      "seconds": 0.24
     },
     {
       "case_id": "tampered_parity_r2_only",
@@ -1737,7 +1888,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.175
+      "seconds": 0.264
     },
     {
       "case_id": "tampered_raw_markup",
@@ -1753,7 +1904,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.17
+      "seconds": 0.309
     },
     {
       "case_id": "tampered_fft_label_removed",
@@ -1769,7 +1920,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.134
+      "seconds": 0.261
     },
     {
       "case_id": "tampered_ternary_unnormalised",
@@ -1785,7 +1936,7 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.14
+      "seconds": 0.196
     },
     {
       "case_id": "tampered_hull_units",
@@ -1801,7 +1952,181 @@
       "missed": [],
       "extra": [],
       "ship": false,
-      "seconds": 0.18
+      "seconds": 0.279
+    },
+    {
+      "case_id": "tampered_cmd_magnitude_upright",
+      "split": "defective",
+      "source": "tampered",
+      "family": "astro",
+      "expected": [
+        "astro_mag_axis_upright"
+      ],
+      "fired": [
+        "astro_mag_axis_upright"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": false,
+      "seconds": 0.172
+    },
+    {
+      "case_id": "tampered_sky_ra_rightward",
+      "split": "defective",
+      "source": "tampered",
+      "family": "astro",
+      "expected": [
+        "astro_ra_direction"
+      ],
+      "fired": [
+        "astro_ra_direction"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": false,
+      "seconds": 0.234
+    },
+    {
+      "case_id": "mm_cutout_linear_stretch",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "astro",
+      "expected": [
+        "astro_linear_stretch_clip"
+      ],
+      "fired": [
+        "astro_linear_stretch_clip"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.12
+    },
+    {
+      "case_id": "mm_cutout_no_angular_scale",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "astro",
+      "expected": [
+        "astro_missing_angular_scale"
+      ],
+      "fired": [
+        "astro_missing_angular_scale"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.098
+    },
+    {
+      "case_id": "mm_spectrum_redshift_no_frame",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "astro",
+      "expected": [
+        "astro_missing_redshift_frame"
+      ],
+      "fired": [
+        "astro_missing_redshift_frame"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.126
+    },
+    {
+      "case_id": "mm_bloch_outside_sphere",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "physics",
+      "expected": [
+        "physics_bloch_unphysical_state"
+      ],
+      "fired": [
+        "physics_bloch_unphysical_state"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": false,
+      "seconds": 0.079
+    },
+    {
+      "case_id": "mm_arpes_no_fermi_level",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "physics",
+      "expected": [
+        "physics_arpes_missing_fermi"
+      ],
+      "fired": [
+        "physics_arpes_missing_fermi"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.1
+    },
+    {
+      "case_id": "mm_hist_zero_errors",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "physics",
+      "expected": [
+        "physics_hist_missing_uncertainty"
+      ],
+      "fired": [
+        "physics_hist_missing_uncertainty"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": false,
+      "seconds": 0.138
+    },
+    {
+      "case_id": "mm_corner_no_quantiles",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "physics",
+      "expected": [
+        "physics_corner_missing_quantiles"
+      ],
+      "fired": [
+        "physics_corner_missing_quantiles"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.2
+    },
+    {
+      "case_id": "mm_hysteresis_no_units",
+      "split": "defective",
+      "source": "mintmatter",
+      "family": "physics",
+      "expected": [
+        "physics_hysteresis_missing_units",
+        "matter_axis_missing_unit"
+      ],
+      "fired": [
+        "matter_axis_missing_unit",
+        "physics_hysteresis_missing_units"
+      ],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.1
+    },
+    {
+      "case_id": "mm_example_arpes",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.116
     },
     {
       "case_id": "mm_example_arrhenius",
@@ -1813,7 +2138,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.177
+      "seconds": 0.313
     },
     {
       "case_id": "mm_example_ashby",
@@ -1825,418 +2150,10 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.113
-    },
-    {
-      "case_id": "mm_example_band_dos",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.089
-    },
-    {
-      "case_id": "mm_example_chem_space",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.143
-    },
-    {
-      "case_id": "mm_example_convex_hull",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.158
-    },
-    {
-      "case_id": "mm_example_crystal",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.583
-    },
-    {
-      "case_id": "mm_example_cv",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.128
-    },
-    {
-      "case_id": "mm_example_cycling",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.167
-    },
-    {
-      "case_id": "mm_example_dqdv",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.191
-    },
-    {
-      "case_id": "mm_example_eds_map",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.067
-    },
-    {
-      "case_id": "mm_example_exafs",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.197
-    },
-    {
-      "case_id": "mm_example_gcd",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.149
-    },
-    {
-      "case_id": "mm_example_isotherm",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.13
-    },
-    {
-      "case_id": "mm_example_learning_curve",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.137
-    },
-    {
-      "case_id": "mm_example_line_profile",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.095
-    },
-    {
-      "case_id": "mm_example_lsv",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.2
-    },
-    {
-      "case_id": "mm_example_micrograph",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.105
-    },
-    {
-      "case_id": "mm_example_molecule",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.04
-    },
-    {
-      "case_id": "mm_example_molecule3d",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.534
-    },
-    {
-      "case_id": "mm_example_msd",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.1
-    },
-    {
-      "case_id": "mm_example_nyquist",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.151
-    },
-    {
-      "case_id": "mm_example_operando_contour",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.083
-    },
-    {
-      "case_id": "mm_example_parity",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.15
-    },
-    {
-      "case_id": "mm_example_parity_density",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.11
-    },
-    {
-      "case_id": "mm_example_pattern_stack",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
       "seconds": 0.164
     },
     {
-      "case_id": "mm_example_periodic_table",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.373
-    },
-    {
-      "case_id": "mm_example_phase_diagram",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.158
-    },
-    {
-      "case_id": "mm_example_phonon",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.093
-    },
-    {
-      "case_id": "mm_example_pourbaix",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.373
-    },
-    {
-      "case_id": "mm_example_rate_capability",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.103
-    },
-    {
-      "case_id": "mm_example_rdf",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.08
-    },
-    {
-      "case_id": "mm_example_reaction_profile",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.102
-    },
-    {
-      "case_id": "mm_example_spectrum",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.117
-    },
-    {
-      "case_id": "mm_example_tafel",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.138
-    },
-    {
-      "case_id": "mm_example_ternary",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.101
-    },
-    {
-      "case_id": "mm_example_volcano",
-      "split": "clean",
-      "source": "mintmatter",
-      "family": "example",
-      "expected": [],
-      "fired": [],
-      "missed": [],
-      "extra": [],
-      "ship": true,
-      "seconds": 0.128
-    },
-    {
-      "case_id": "mm_example_xanes",
+      "case_id": "mm_example_astro_spectrum",
       "split": "clean",
       "source": "mintmatter",
       "family": "example",
@@ -2248,6 +2165,570 @@
       "seconds": 0.136
     },
     {
+      "case_id": "mm_example_band_dos",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.133
+    },
+    {
+      "case_id": "mm_example_bloch",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.102
+    },
+    {
+      "case_id": "mm_example_brillouin_zone",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.173
+    },
+    {
+      "case_id": "mm_example_chem_pot",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.149
+    },
+    {
+      "case_id": "mm_example_chem_space",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.267
+    },
+    {
+      "case_id": "mm_example_convex_hull",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.251
+    },
+    {
+      "case_id": "mm_example_corner",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.258
+    },
+    {
+      "case_id": "mm_example_crystal",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.882
+    },
+    {
+      "case_id": "mm_example_cumulative_error",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.193
+    },
+    {
+      "case_id": "mm_example_cutout",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.142
+    },
+    {
+      "case_id": "mm_example_cv",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.221
+    },
+    {
+      "case_id": "mm_example_cycling",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.27
+    },
+    {
+      "case_id": "mm_example_dqdv",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.291
+    },
+    {
+      "case_id": "mm_example_eds_map",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.092
+    },
+    {
+      "case_id": "mm_example_exafs",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.343
+    },
+    {
+      "case_id": "mm_example_gcd",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.203
+    },
+    {
+      "case_id": "mm_example_hist_ratio",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.123
+    },
+    {
+      "case_id": "mm_example_hr_diagram",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.094
+    },
+    {
+      "case_id": "mm_example_hysteresis",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.098
+    },
+    {
+      "case_id": "mm_example_isotherm",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.396
+    },
+    {
+      "case_id": "mm_example_learning_curve",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.134
+    },
+    {
+      "case_id": "mm_example_light_curve",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.057
+    },
+    {
+      "case_id": "mm_example_line_profile",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.111
+    },
+    {
+      "case_id": "mm_example_lsv",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.337
+    },
+    {
+      "case_id": "mm_example_micrograph",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.16
+    },
+    {
+      "case_id": "mm_example_molecule",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.057
+    },
+    {
+      "case_id": "mm_example_molecule3d",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.539
+    },
+    {
+      "case_id": "mm_example_msd",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.12
+    },
+    {
+      "case_id": "mm_example_nyquist",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.159
+    },
+    {
+      "case_id": "mm_example_operando_contour",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.088
+    },
+    {
+      "case_id": "mm_example_parity",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.144
+    },
+    {
+      "case_id": "mm_example_parity_density",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.109
+    },
+    {
+      "case_id": "mm_example_pattern_stack",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.184
+    },
+    {
+      "case_id": "mm_example_periodic_table",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.329
+    },
+    {
+      "case_id": "mm_example_phase_diagram",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.166
+    },
+    {
+      "case_id": "mm_example_phonon",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.104
+    },
+    {
+      "case_id": "mm_example_pourbaix",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.198
+    },
+    {
+      "case_id": "mm_example_rate_capability",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.131
+    },
+    {
+      "case_id": "mm_example_rdf",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.092
+    },
+    {
+      "case_id": "mm_example_reaction_profile",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.134
+    },
+    {
+      "case_id": "mm_example_sky_map",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.162
+    },
+    {
+      "case_id": "mm_example_spacegroup_bar",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.216
+    },
+    {
+      "case_id": "mm_example_spectrum",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.175
+    },
+    {
+      "case_id": "mm_example_tafel",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.368
+    },
+    {
+      "case_id": "mm_example_ternary",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.317
+    },
+    {
+      "case_id": "mm_example_volcano",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.384
+    },
+    {
+      "case_id": "mm_example_xanes",
+      "split": "clean",
+      "source": "mintmatter",
+      "family": "example",
+      "expected": [],
+      "fired": [],
+      "missed": [],
+      "extra": [],
+      "ship": true,
+      "seconds": 0.415
+    },
+    {
       "case_id": "mm_example_xps",
       "split": "clean",
       "source": "mintmatter",
@@ -2257,7 +2738,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.128
+      "seconds": 0.325
     },
     {
       "case_id": "mm_example_xrd",
@@ -2269,7 +2750,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.129
+      "seconds": 0.303
     },
     {
       "case_id": "mm_cross_exafs_model_clean",
@@ -2281,7 +2762,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.634
+      "seconds": 1.063
     },
     {
       "case_id": "mm_cross_cell_xrd_clean",
@@ -2293,7 +2774,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.217
+      "seconds": 0.33
     },
     {
       "case_id": "mm_cross_cell_fringe_clean",
@@ -2305,7 +2786,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.156
+      "seconds": 0.239
     },
     {
       "case_id": "mm_cross_xrd_fringe_clean",
@@ -2317,7 +2798,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.201
+      "seconds": 0.299
     },
     {
       "case_id": "mm_cross_band_optical_clean",
@@ -2329,7 +2810,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.15
+      "seconds": 0.193
     },
     {
       "case_id": "mm_cross_samples_named_apart",
@@ -2341,7 +2822,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.174
+      "seconds": 0.24
     },
     {
       "case_id": "mm_cross_same_sample_agrees",
@@ -2353,7 +2834,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.173
+      "seconds": 0.262
     },
     {
       "case_id": "mm_xps_clean",
@@ -2365,7 +2846,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.11
+      "seconds": 0.157
     },
     {
       "case_id": "mm_nyquist_fit_named",
@@ -2377,7 +2858,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.124
+      "seconds": 0.148
     },
     {
       "case_id": "mm_cross_gcd_cycling_clean",
@@ -2389,7 +2870,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.241
+      "seconds": 0.362
     },
     {
       "case_id": "mm_cross_capacity_units_clean",
@@ -2401,7 +2882,7 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.226
+      "seconds": 0.351
     },
     {
       "case_id": "mm_cross_overpotential_clean",
@@ -2413,10 +2894,70 @@
       "missed": [],
       "extra": [],
       "ship": true,
-      "seconds": 0.282
+      "seconds": 0.497
     }
   ],
   "claims": [
+    {
+      "case_id": "arpes:fermi_level::right",
+      "kind": "arpes",
+      "quantity": "fermi_level",
+      "takeaway": "Fermi level is 0 eV",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "arpes:fermi_level::wrong",
+      "kind": "arpes",
+      "quantity": "fermi_level",
+      "takeaway": "Fermi level is 1.37 eV",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "arpes:bandwidth::right",
+      "kind": "arpes",
+      "quantity": "bandwidth",
+      "takeaway": "Band width is 0.45 eV",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "arpes:bandwidth::wrong",
+      "kind": "arpes",
+      "quantity": "bandwidth",
+      "takeaway": "Band width is 0.707 eV",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "arpes:peak_k::right",
+      "kind": "arpes",
+      "quantity": "peak_k",
+      "takeaway": "Peak momentum is 0 Å⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "arpes:peak_k::wrong",
+      "kind": "arpes",
+      "quantity": "peak_k",
+      "takeaway": "Peak momentum is 1.37 Å⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
     {
       "case_id": "arrhenius:activation_energy:LGPS:right",
       "kind": "arrhenius",
@@ -2618,6 +3159,66 @@
       "ok": true
     },
     {
+      "case_id": "astro_spectrum:redshift::right",
+      "kind": "astro_spectrum",
+      "quantity": "redshift",
+      "takeaway": "Redshift z is 0.12",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "astro_spectrum:redshift::wrong",
+      "kind": "astro_spectrum",
+      "quantity": "redshift",
+      "takeaway": "Redshift z is 0.188",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "astro_spectrum:peak_wavelength::right",
+      "kind": "astro_spectrum",
+      "quantity": "peak_wavelength",
+      "takeaway": "Peak wavelength is 7349 Å",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "astro_spectrum:peak_wavelength::wrong",
+      "kind": "astro_spectrum",
+      "quantity": "peak_wavelength",
+      "takeaway": "Peak wavelength is 11538 Å",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "astro_spectrum:line_ew:Hα:right",
+      "kind": "astro_spectrum",
+      "quantity": "line_ew",
+      "takeaway": "Equivalent width of Hα is −342 Å",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "astro_spectrum:line_ew:Hα:wrong",
+      "kind": "astro_spectrum",
+      "quantity": "line_ew",
+      "takeaway": "Equivalent width of Hα is −537 Å",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
       "case_id": "band_dos:band_gap::right",
       "kind": "band_dos",
       "quantity": "band_gap",
@@ -2672,6 +3273,426 @@
       "kind": "band_dos",
       "quantity": "cbm",
       "takeaway": "Conduction-band minimum of R is 2.72 eV",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:purity::right",
+      "kind": "bloch",
+      "quantity": "purity",
+      "takeaway": "State purity is 0.665",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:purity::wrong",
+      "kind": "bloch",
+      "quantity": "purity",
+      "takeaway": "State purity is 1.04",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:bloch_radius::right",
+      "kind": "bloch",
+      "quantity": "bloch_radius",
+      "takeaway": "Bloch vector radius is 0.575",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:bloch_radius::wrong",
+      "kind": "bloch",
+      "quantity": "bloch_radius",
+      "takeaway": "Bloch vector radius is 0.903",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:theta_deg::right",
+      "kind": "bloch",
+      "quantity": "theta_deg",
+      "takeaway": "Polar angle θ is 166°",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:theta_deg::wrong",
+      "kind": "bloch",
+      "quantity": "theta_deg",
+      "takeaway": "Polar angle θ is 261°",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:fidelity_to_target::right",
+      "kind": "bloch",
+      "quantity": "fidelity_to_target",
+      "takeaway": "Fidelity to target is 0.527",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "bloch:fidelity_to_target::wrong",
+      "kind": "bloch",
+      "quantity": "fidelity_to_target",
+      "takeaway": "Fidelity to target is 0.827",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:b1_norm::right",
+      "kind": "brillouin_zone",
+      "quantity": "b1_norm",
+      "takeaway": "Reciprocal vector |b1| is 2 Å⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:b1_norm::wrong",
+      "kind": "brillouin_zone",
+      "quantity": "b1_norm",
+      "takeaway": "Reciprocal vector |b1| is 3.15 Å⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:b2_norm::right",
+      "kind": "brillouin_zone",
+      "quantity": "b2_norm",
+      "takeaway": "Reciprocal vector |b2| is 2 Å⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:b2_norm::wrong",
+      "kind": "brillouin_zone",
+      "quantity": "b2_norm",
+      "takeaway": "Reciprocal vector |b2| is 3.15 Å⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:b3_norm::right",
+      "kind": "brillouin_zone",
+      "quantity": "b3_norm",
+      "takeaway": "Reciprocal vector |b3| is 2 Å⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:b3_norm::wrong",
+      "kind": "brillouin_zone",
+      "quantity": "b3_norm",
+      "takeaway": "Reciprocal vector |b3| is 3.15 Å⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:bz_volume::right",
+      "kind": "brillouin_zone",
+      "quantity": "bz_volume",
+      "takeaway": "Brillouin zone volume is 6.19 Å⁻³",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:bz_volume::wrong",
+      "kind": "brillouin_zone",
+      "quantity": "bz_volume",
+      "takeaway": "Brillouin zone volume is 9.72 Å⁻³",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:bz_faces::right",
+      "kind": "brillouin_zone",
+      "quantity": "bz_faces",
+      "takeaway": "Brillouin zone faces is 14",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:bz_faces::wrong",
+      "kind": "brillouin_zone",
+      "quantity": "bz_faces",
+      "takeaway": "Brillouin zone faces is 22",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:k_path_length:Γ–X–W–K–Γ–L:right",
+      "kind": "brillouin_zone",
+      "quantity": "k_path_length",
+      "takeaway": "Total k-path length of Γ–X–W–K–Γ–L is 4.37 Å⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "brillouin_zone:k_path_length:Γ–X–W–K–Γ–L:wrong",
+      "kind": "brillouin_zone",
+      "quantity": "k_path_length",
+      "takeaway": "Total k-path length of Γ–X–W–K–Γ–L is 6.87 Å⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:n_phases::right",
+      "kind": "chem_pot",
+      "quantity": "n_phases",
+      "takeaway": "Stability domains is 6",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:n_phases::wrong",
+      "kind": "chem_pot",
+      "quantity": "n_phases",
+      "takeaway": "Stability domains is 9",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:LiCoO2:right",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of LiCoO2 is 1.79 eV²",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:LiCoO2:wrong",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of LiCoO2 is 2.81 eV²",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Co:right",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Co is 4.93 eV²",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Co:wrong",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Co is 7.74 eV²",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:CoO:right",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of CoO is 2.16 eV²",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:CoO:wrong",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of CoO is 3.39 eV²",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Co3O4:right",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Co3O4 is 0.96 eV²",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Co3O4:wrong",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Co3O4 is 1.51 eV²",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Li2O:right",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Li2O is 5.76 eV²",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Li2O:wrong",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Li2O is 9.04 eV²",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Li2O2:right",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Li2O2 is 2.4 eV²",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:stability_area:Li2O2:wrong",
+      "kind": "chem_pot",
+      "quantity": "stability_area",
+      "takeaway": "Stability area of Li2O2 is 3.77 eV²",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_a_min:LiCoO2:right",
+      "kind": "chem_pot",
+      "quantity": "mu_a_min",
+      "takeaway": "Minimum Δμ (x-axis) of LiCoO2 is −4.1 eV",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_a_min:LiCoO2:wrong",
+      "kind": "chem_pot",
+      "quantity": "mu_a_min",
+      "takeaway": "Minimum Δμ (x-axis) of LiCoO2 is −6.44 eV",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_a_max:LiCoO2:right",
+      "kind": "chem_pot",
+      "quantity": "mu_a_max",
+      "takeaway": "Maximum Δμ (x-axis) of LiCoO2 is −1.7 eV",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_a_max:LiCoO2:wrong",
+      "kind": "chem_pot",
+      "quantity": "mu_a_max",
+      "takeaway": "Maximum Δμ (x-axis) of LiCoO2 is −2.67 eV",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_b_min:LiCoO2:right",
+      "kind": "chem_pot",
+      "quantity": "mu_b_min",
+      "takeaway": "Minimum Δμ (y-axis) of LiCoO2 is −2.6 eV",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_b_min:LiCoO2:wrong",
+      "kind": "chem_pot",
+      "quantity": "mu_b_min",
+      "takeaway": "Minimum Δμ (y-axis) of LiCoO2 is −4.08 eV",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_b_max:LiCoO2:right",
+      "kind": "chem_pot",
+      "quantity": "mu_b_max",
+      "takeaway": "Maximum Δμ (y-axis) of LiCoO2 is 0 eV",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "chem_pot:mu_b_max:LiCoO2:wrong",
+      "kind": "chem_pot",
+      "quantity": "mu_b_max",
+      "takeaway": "Maximum Δμ (y-axis) of LiCoO2 is 1.37 eV",
       "expect": "mismatch",
       "mismatch": true,
       "unverified": false,
@@ -2852,6 +3873,146 @@
       "kind": "convex_hull",
       "quantity": "near_hull",
       "takeaway": "near hull of Si–Li is 1.57",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_median:H0:right",
+      "kind": "corner",
+      "quantity": "posterior_median",
+      "takeaway": "Posterior median of H0 is 67.4 km s⁻¹ Mpc⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": true,
+      "ok": false
+    },
+    {
+      "case_id": "corner:posterior_median:H0:wrong",
+      "kind": "corner",
+      "quantity": "posterior_median",
+      "takeaway": "Posterior median of H0 is 106 km s⁻¹ Mpc⁻¹",
+      "expect": "mismatch",
+      "mismatch": false,
+      "unverified": true,
+      "ok": false
+    },
+    {
+      "case_id": "corner:posterior_uncertainty:H0:right",
+      "kind": "corner",
+      "quantity": "posterior_uncertainty",
+      "takeaway": "Posterior 1σ uncertainty of H0 is 0.511 km s⁻¹ Mpc⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": true,
+      "ok": false
+    },
+    {
+      "case_id": "corner:posterior_uncertainty:H0:wrong",
+      "kind": "corner",
+      "quantity": "posterior_uncertainty",
+      "takeaway": "Posterior 1σ uncertainty of H0 is 0.802 km s⁻¹ Mpc⁻¹",
+      "expect": "mismatch",
+      "mismatch": false,
+      "unverified": true,
+      "ok": false
+    },
+    {
+      "case_id": "corner:posterior_median:Ωm:right",
+      "kind": "corner",
+      "quantity": "posterior_median",
+      "takeaway": "Posterior median of Ωm is 0.315",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_median:Ωm:wrong",
+      "kind": "corner",
+      "quantity": "posterior_median",
+      "takeaway": "Posterior median of Ωm is 0.494",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_uncertainty:Ωm:right",
+      "kind": "corner",
+      "quantity": "posterior_uncertainty",
+      "takeaway": "Posterior 1σ uncertainty of Ωm is 0.0074",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_uncertainty:Ωm:wrong",
+      "kind": "corner",
+      "quantity": "posterior_uncertainty",
+      "takeaway": "Posterior 1σ uncertainty of Ωm is 0.0116",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_median:σ8:right",
+      "kind": "corner",
+      "quantity": "posterior_median",
+      "takeaway": "Posterior median of σ8 is 0.811",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_median:σ8:wrong",
+      "kind": "corner",
+      "quantity": "posterior_median",
+      "takeaway": "Posterior median of σ8 is 1.27",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_uncertainty:σ8:right",
+      "kind": "corner",
+      "quantity": "posterior_uncertainty",
+      "takeaway": "Posterior 1σ uncertainty of σ8 is 0.0055",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:posterior_uncertainty:σ8:wrong",
+      "kind": "corner",
+      "quantity": "posterior_uncertainty",
+      "takeaway": "Posterior 1σ uncertainty of σ8 is 0.00864",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:strongest_correlation:H0 vs Ωm:right",
+      "kind": "corner",
+      "quantity": "strongest_correlation",
+      "takeaway": "Strongest parameter correlation of H0 vs Ωm is −0.815",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "corner:strongest_correlation:H0 vs Ωm:wrong",
+      "kind": "corner",
+      "quantity": "strongest_correlation",
+      "takeaway": "Strongest parameter correlation of H0 vs Ωm is −1.28",
       "expect": "mismatch",
       "mismatch": true,
       "unverified": false,
@@ -3092,6 +4253,466 @@
       "kind": "crystal",
       "quantity": "mean_bond_length",
       "takeaway": "Mean bond length of Ti–O is 3.07 Å",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:MACE:right",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of MACE is 0.0219 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:MACE:wrong",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of MACE is 0.0344 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:MACE:right",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of MACE is 0.0188 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:MACE:wrong",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of MACE is 0.0295 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:MACE:right",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of MACE is 0.0381 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:MACE:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of MACE is 0.0598 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:MACE:right",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of MACE is 0.0562 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:MACE:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of MACE is 0.0882 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:MACE:right",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of MACE is 91.7%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:MACE:wrong",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of MACE is 144%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:SevenNet:right",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of SevenNet is 0.0383 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:SevenNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of SevenNet is 0.0601 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:SevenNet:right",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of SevenNet is 0.0331 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:SevenNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of SevenNet is 0.052 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:SevenNet:right",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of SevenNet is 0.0724 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:SevenNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of SevenNet is 0.114 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:SevenNet:right",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of SevenNet is 0.0909 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:SevenNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of SevenNet is 0.143 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:SevenNet:right",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of SevenNet is 65.8%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:SevenNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of SevenNet is 103%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:CHGNet:right",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of CHGNet is 0.0474 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:CHGNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of CHGNet is 0.0744 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:CHGNet:right",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of CHGNet is 0.0372 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:CHGNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of CHGNet is 0.0584 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:CHGNet:right",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of CHGNet is 0.098 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:CHGNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of CHGNet is 0.154 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:CHGNet:right",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of CHGNet is 0.119 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:CHGNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of CHGNet is 0.187 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:CHGNet:right",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of CHGNet is 55.8%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:CHGNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of CHGNet is 87.6%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:M3GNet:right",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of M3GNet is 0.067 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:mae:M3GNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "mae",
+      "takeaway": "MAE of M3GNet is 0.105 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:M3GNet:right",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of M3GNet is 0.0569 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:median_error:M3GNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "median_error",
+      "takeaway": "Median error of M3GNet is 0.0893 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:M3GNet:right",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of M3GNet is 0.133 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p90_error:M3GNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p90_error",
+      "takeaway": "90th-percentile error of M3GNet is 0.209 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:M3GNet:right",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of M3GNet is 0.178 eV/atom",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:p95_error:M3GNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "p95_error",
+      "takeaway": "95th-percentile error of M3GNet is 0.28 eV/atom",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:M3GNet:right",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of M3GNet is 35%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cumulative_error:fraction_within_threshold:M3GNet:wrong",
+      "kind": "cumulative_error",
+      "quantity": "fraction_within_threshold",
+      "takeaway": "Predictions within threshold of M3GNet is 55%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cutout:peak_snr::right",
+      "kind": "cutout",
+      "quantity": "peak_snr",
+      "takeaway": "Peak S/N is 152",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cutout:peak_snr::wrong",
+      "kind": "cutout",
+      "quantity": "peak_snr",
+      "takeaway": "Peak S/N is 238",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cutout:dynamic_range::right",
+      "kind": "cutout",
+      "quantity": "dynamic_range",
+      "takeaway": "Dynamic range is 152",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cutout:dynamic_range::wrong",
+      "kind": "cutout",
+      "quantity": "dynamic_range",
+      "takeaway": "Dynamic range is 238",
+      "expect": "mismatch",
+      "mismatch": false,
+      "unverified": true,
+      "ok": false
+    },
+    {
+      "case_id": "cutout:fov_arcsec::right",
+      "kind": "cutout",
+      "quantity": "fov_arcsec",
+      "takeaway": "Field of view is 24 arcsec",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "cutout:fov_arcsec::wrong",
+      "kind": "cutout",
+      "quantity": "fov_arcsec",
+      "takeaway": "Field of view is 38 arcsec",
       "expect": "mismatch",
       "mismatch": true,
       "unverified": false,
@@ -4238,6 +5859,206 @@
       "ok": true
     },
     {
+      "case_id": "hist_ratio:chi2_ndf::right",
+      "kind": "hist_ratio",
+      "quantity": "chi2_ndf",
+      "takeaway": "Reduced χ² is 0.592",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hist_ratio:chi2_ndf::wrong",
+      "kind": "hist_ratio",
+      "quantity": "chi2_ndf",
+      "takeaway": "Reduced χ² is 0.929",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hist_ratio:total_events::right",
+      "kind": "hist_ratio",
+      "quantity": "total_events",
+      "takeaway": "Total observed events is 2727 Events",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hist_ratio:total_events::wrong",
+      "kind": "hist_ratio",
+      "quantity": "total_events",
+      "takeaway": "Total observed events is 4281 Events",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hist_ratio:max_pull::right",
+      "kind": "hist_ratio",
+      "quantity": "max_pull",
+      "takeaway": "Maximum pull is 2.06 σ",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hist_ratio:max_pull::wrong",
+      "kind": "hist_ratio",
+      "quantity": "max_pull",
+      "takeaway": "Maximum pull is 3.24 σ",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hr_diagram:n_stars::right",
+      "kind": "hr_diagram",
+      "quantity": "n_stars",
+      "takeaway": "Stars is 188",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hr_diagram:n_stars::wrong",
+      "kind": "hr_diagram",
+      "quantity": "n_stars",
+      "takeaway": "Stars is 295",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hr_diagram:brightest_mag::right",
+      "kind": "hr_diagram",
+      "quantity": "brightest_mag",
+      "takeaway": "Brightest magnitude is 0.348 mag",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hr_diagram:brightest_mag::wrong",
+      "kind": "hr_diagram",
+      "quantity": "brightest_mag",
+      "takeaway": "Brightest magnitude is 0.546 mag",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hr_diagram:median_color::right",
+      "kind": "hr_diagram",
+      "quantity": "median_color",
+      "takeaway": "Median colour is 1.35 mag",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hr_diagram:median_color::wrong",
+      "kind": "hr_diagram",
+      "quantity": "median_color",
+      "takeaway": "Median colour is 2.12 mag",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:saturation::right",
+      "kind": "hysteresis",
+      "quantity": "saturation",
+      "takeaway": "Saturation is 3.2 μB f.u.⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:saturation::wrong",
+      "kind": "hysteresis",
+      "quantity": "saturation",
+      "takeaway": "Saturation is 5.02 μB f.u.⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:remanence::right",
+      "kind": "hysteresis",
+      "quantity": "remanence",
+      "takeaway": "Remanence is 2.75 μB f.u.⁻¹",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:remanence::wrong",
+      "kind": "hysteresis",
+      "quantity": "remanence",
+      "takeaway": "Remanence is 4.31 μB f.u.⁻¹",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:coercivity::right",
+      "kind": "hysteresis",
+      "quantity": "coercivity",
+      "takeaway": "Coercivity is 0.45 T",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:coercivity::wrong",
+      "kind": "hysteresis",
+      "quantity": "coercivity",
+      "takeaway": "Coercivity is 0.707 T",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:hysteresis_loss::right",
+      "kind": "hysteresis",
+      "quantity": "hysteresis_loss",
+      "takeaway": "Hysteresis loss is 5.76 μB f.u.⁻¹·T",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "hysteresis:hysteresis_loss::wrong",
+      "kind": "hysteresis",
+      "quantity": "hysteresis_loss",
+      "takeaway": "Hysteresis loss is 9.04 μB f.u.⁻¹·T",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
       "case_id": "isotherm:temperature::right",
       "kind": "isotherm",
       "quantity": "temperature",
@@ -4492,6 +6313,86 @@
       "kind": "learning_curve",
       "quantity": "data_efficiency_ratio",
       "takeaway": "Data-efficiency ratio of Equivariant vs Invariant is 21.4",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:n_obs::right",
+      "kind": "light_curve",
+      "quantity": "n_obs",
+      "takeaway": "Observations is 90",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:n_obs::wrong",
+      "kind": "light_curve",
+      "quantity": "n_obs",
+      "takeaway": "Observations is 141",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:amplitude::right",
+      "kind": "light_curve",
+      "quantity": "amplitude",
+      "takeaway": "Amplitude is 0.0197",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:amplitude::wrong",
+      "kind": "light_curve",
+      "quantity": "amplitude",
+      "takeaway": "Amplitude is 0.0309",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:transit_depth::right",
+      "kind": "light_curve",
+      "quantity": "transit_depth",
+      "takeaway": "Transit depth is 1.64%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:transit_depth::wrong",
+      "kind": "light_curve",
+      "quantity": "transit_depth",
+      "takeaway": "Transit depth is 2.57%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:period::right",
+      "kind": "light_curve",
+      "quantity": "period",
+      "takeaway": "Period is 3.52 d",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "light_curve:period::wrong",
+      "kind": "light_curve",
+      "quantity": "period",
+      "takeaway": "Period is 5.53 d",
       "expect": "mismatch",
       "mismatch": true,
       "unverified": false,
@@ -6632,6 +8533,146 @@
       "kind": "reaction_profile",
       "quantity": "overpotential",
       "takeaway": "Overpotential η of Ni–Fe–N6 is 0.408 V",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "sky_map:n_sources::right",
+      "kind": "sky_map",
+      "quantity": "n_sources",
+      "takeaway": "Sources is 160",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "sky_map:n_sources::wrong",
+      "kind": "sky_map",
+      "quantity": "n_sources",
+      "takeaway": "Sources is 251",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "sky_map:sky_fraction::right",
+      "kind": "sky_map",
+      "quantity": "sky_fraction",
+      "takeaway": "Sky coverage is 38.5%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "sky_map:sky_fraction::wrong",
+      "kind": "sky_map",
+      "quantity": "sky_fraction",
+      "takeaway": "Sky coverage is 60.4%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:total_structures::right",
+      "kind": "spacegroup_bar",
+      "quantity": "total_structures",
+      "takeaway": "Total structures is 1144",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:total_structures::wrong",
+      "kind": "spacegroup_bar",
+      "quantity": "total_structures",
+      "takeaway": "Total structures is 1796",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:unique_spacegroups::right",
+      "kind": "spacegroup_bar",
+      "quantity": "unique_spacegroups",
+      "takeaway": "Unique space groups is 31",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:unique_spacegroups::wrong",
+      "kind": "spacegroup_bar",
+      "quantity": "unique_spacegroups",
+      "takeaway": "Unique space groups is 49",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:dominant_system_share:Orthorhombic:right",
+      "kind": "spacegroup_bar",
+      "quantity": "dominant_system_share",
+      "takeaway": "Dominant crystal system share of Orthorhombic is 22.2%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:dominant_system_share:Orthorhombic:wrong",
+      "kind": "spacegroup_bar",
+      "quantity": "dominant_system_share",
+      "takeaway": "Dominant crystal system share of Orthorhombic is 34.9%",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:most_frequent_spacegroup:#62 (Pnma):right",
+      "kind": "spacegroup_bar",
+      "quantity": "most_frequent_spacegroup",
+      "takeaway": "Most frequent space group of #62 (Pnma) is 112",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:most_frequent_spacegroup:#62 (Pnma):wrong",
+      "kind": "spacegroup_bar",
+      "quantity": "most_frequent_spacegroup",
+      "takeaway": "Most frequent space group of #62 (Pnma) is 176",
+      "expect": "mismatch",
+      "mismatch": true,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:centrosymmetric_fraction::right",
+      "kind": "spacegroup_bar",
+      "quantity": "centrosymmetric_fraction",
+      "takeaway": "Centrosymmetric fraction is 92.1%",
+      "expect": "confirmed",
+      "mismatch": false,
+      "unverified": false,
+      "ok": true
+    },
+    {
+      "case_id": "spacegroup_bar:centrosymmetric_fraction::wrong",
+      "kind": "spacegroup_bar",
+      "quantity": "centrosymmetric_fraction",
+      "takeaway": "Centrosymmetric fraction is 145%",
       "expect": "mismatch",
       "mismatch": true,
       "unverified": false,
