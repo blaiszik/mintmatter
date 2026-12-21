@@ -24,7 +24,7 @@
 ## Core Documentation
 
 - [README](README.md): what it is for, a file-to-figure example with its real output, the agent loop, the audit and reviewer sheet, journals, kinds by question, limits.
-- [Agent Skill (`SKILL.md`)](skills/mintmatter/SKILL.md): the inspect → figure → check → edit loop, a panel picker keyed by the question for all 39 kinds, trust rules, journals and modes, review and fix (under 12 kB).
+- [Agent Skill (`SKILL.md`)](skills/mintmatter/SKILL.md): the inspect → figure → check → edit loop, a panel picker keyed by the question for all 56 kinds, trust rules, journals and modes, review and fix (under 12 kB).
 - [Contracts](CONTRACTS.md): panel kinds, facts and `Panel.quantities`, the core hooks, the JSON codec, readers, the audit's `where` field and the agent surface.
 - [matter-bench report](evals/matter_bench/REPORT.md): rule recall and claim-catch rates on a synthetic corpus.
 

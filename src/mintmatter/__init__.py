@@ -60,6 +60,7 @@ from .eds import eds_map, line_profile
 from .electrochem import cv, nyquist
 from .electronic import band_dos
 from .fix import fix
+from .iconic import FRAUNHOFER_NM, nuclides, specimens, spectrum_strip
 from .insitu import pattern_stack
 from .io import (
     AstroImage,
@@ -113,6 +114,7 @@ from .xas import exafs, xanes
 __all__ = [
     "ANIMATION_FORMATS",
     "ASTRO_LINES_ANGSTROM",
+    "FRAUNHOFER_NM",
     "JOURNAL_ALIASES",
     "MANUSCRIPT_STYLE",
     "MATTER_JOURNALS",
@@ -195,6 +197,7 @@ __all__ = [
     "molecule3d",
     "msd",
     "nearest_zone_axis",
+    "nuclides",
     "nyquist",
     "operando_contour",
     "panel_legend",
@@ -226,7 +229,9 @@ __all__ = [
     "slide_regions",
     "space_group",
     "spacegroup_bar",
+    "specimens",
     "spectrum",
+    "spectrum_strip",
     "supercell",
     "tafel",
     "ternary",

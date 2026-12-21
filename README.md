@@ -4,7 +4,7 @@
 
 **Go straight from lab files to gorgeous manuscripts and meeting slides — formatted to the millimetre.**
 
-`mintmatter` extends [`mintfig`](https://github.com/blaiszik/mintfig) with 39 materials and chemistry panel kinds, built-in scientific file readers (CIF, POSCAR, XYZ, XRD, JCAMP-DX, BioLogic, Gamry, calibrated TIFF), exact-millimetre presets for *Nature*, *Science*, *ACS*, *Wiley*, *RSC*, and *APS*, and crisp 16:9 / 4:3 presentation slides. Every figure computes key material properties straight from your data and embeds its own JSON spec, so one figure glides effortlessly from a group-meeting deck to a double-column submission.
+`mintmatter` extends [`mintfig`](https://github.com/blaiszik/mintfig) with 56 materials, chemistry and physics panel kinds, built-in scientific file readers (CIF, POSCAR, XYZ, XRD, JCAMP-DX, BioLogic, Gamry, calibrated TIFF), exact-millimetre presets for *Nature*, *Science*, *ACS*, *Wiley*, *RSC*, and *APS*, and crisp 16:9 / 4:3 presentation slides. Every figure computes key material properties straight from your data and embeds its own JSON spec, so one figure glides effortlessly from a group-meeting deck to a double-column submission.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/blaiszik/mintmatter/main/gallery/output/plate_a_sheet.png" width="100%" alt="One saved JSON spec retargeted across three surfaces without resending data: a Nature 89 mm single-column manuscript figure, a 140 mm explain chat reply, and a 16:9 two-thirds obsidian slide">
@@ -14,7 +14,7 @@
 </p>
 <p align="center"><sub>Top: one saved JSON spec rendered as a Nature manuscript, a chat explain figure, and a 16:9 obsidian slide via <code>mm.edit</code>. Bottom: a four-panel Nature double-column plate (183 mm) built from one spec. <a href="https://github.com/blaiszik/mintmatter/blob/main/gallery/README.md">More in the gallery</a>.</sub></p>
 
-[Why `mintmatter`?](#why-mintmatter) · [Quickstart](#quickstart) · [Journals & Modes](#journal-targets-and-the-two-modes) · [Slides](#slides) · [39 Panel Kinds](#panel-kinds-by-the-question-they-answer) · [For Agents](#for-ai-coding-agents) · [Domain Review](#domain-review-for-existing-matplotlib-figures) · **[Gallery →](gallery/README.md)**
+[Why `mintmatter`?](#why-mintmatter) · [Quickstart](#quickstart) · [Journals & Modes](#journal-targets-and-the-two-modes) · [Slides](#slides) · [56 Panel Kinds](#panel-kinds-by-the-question-they-answer) · [For Agents](#for-ai-coding-agents) · [Domain Review](#domain-review-for-existing-matplotlib-figures) · **[Gallery →](gallery/README.md)**
 
 ---
 
@@ -35,7 +35,7 @@ Adopt it at your own pace:
 | **1–3 bare scalars or routine code** (edits, tests, stack traces) | **Plain prose** | Keep quick replies light — no plot needed. |
 | **Inline sparklines, intervals, deltas, or compact terminal/PR tables** | **[`mintchip`](https://github.com/blaiszik/mintchip)** | Word-sized micro-graphics inside Markdown, PRs, and SSH with zero dependencies. |
 | **General charts** (benchmarks, ablations, distributions, MCP Apps) | **[`mintfig`](https://github.com/blaiszik/mintfig)** | Editorial layouts, `--matrix` terminal charts, and general publication plates. |
-| **Materials & chemistry figures, lab files, journal plates & talk slides** | **`mintmatter`** | 39 domain panel kinds, built-in scientific file readers, exact journal presets, and 16:9 dark slides. |
+| **Materials & chemistry figures, lab files, journal plates & talk slides** | **`mintmatter`** | 56 domain panel kinds, built-in scientific file readers, exact journal presets, and 16:9 dark slides. |
 
 ---
 
@@ -150,18 +150,19 @@ notes: NaCl's strongest reflection sits at 2θ = 31.72°. Powder X-ray diffracti
 
 ## Panel kinds, by the question they answer
 
-39 domain kinds built in — run `mintmatter kinds` to list them and `mintmatter schema xrd` for any kind's full argument schema and runnable example. `mintfig`'s general kinds (`mint.trend`, `mint.compare`, `mint.histogram`, …) mix freely in the same plate.
+56 domain kinds built in — run `mintmatter kinds` to list them and `mintmatter schema xrd` for any kind's full argument schema and runnable example. `mintfig`'s general kinds (`mint.trend`, `mint.compare`, `mint.histogram`, …) mix freely in the same plate.
 
 | Domain | Question | Panel kinds |
 | :--- | :--- | :--- |
-| **Structure & phase** | Phase purity, in-situ evolution, 3D/2D structure | `xrd`, `pattern_stack`, `operando_contour`, `crystal`, `molecule3d`, `molecule` |
-| **Spectroscopy** | Functional groups, oxidation states, local coordination | `spectrum`, `xps`, `xanes`, `exafs` |
+| **Structure & phase** | Phase purity, in-situ evolution, 3D/2D structure | `xrd`, `pattern_stack`, `operando_contour`, `crystal`, `molecule3d`, `molecule`, `specimens`, `brillouin_zone`, `spacegroup_bar` |
+| **Spectroscopy** | Functional groups, oxidation states, local coordination | `spectrum`, `spectrum_strip`, `xps`, `xanes`, `exafs` |
 | **Electronic & dynamics** | Band gap, phonons, liquid/glass order, diffusion | `band_dos`, `phonon`, `rdf`, `msd` |
-| **Thermodynamics** | Stability, phase equilibria, porosity, kinetics | `convex_hull`, `ternary`, `phase_diagram`, `pourbaix`, `isotherm`, `arrhenius` |
+| **Thermodynamics** | Stability, phase equilibria, porosity, kinetics | `convex_hull`, `ternary`, `phase_diagram`, `pourbaix`, `chem_pot`, `isotherm`, `arrhenius` |
 | **Electrochemistry & batteries** | Redox, impedance, activity, capacity, fade, rate | `cv`, `nyquist`, `lsv`, `tafel`, `gcd`, `dqdv`, `cycling`, `rate_capability` |
 | **Catalysis** | Rate-limiting step and activity trends | `reaction_profile`, `volcano` |
 | **Microscopy** | Lattice spacing, elemental maps, interface profiles | `micrograph`, `eds_map`, `line_profile` |
-| **Screening & models** | Property trade-offs, parity accuracy, data efficiency | `ashby`, `chem_space`, `periodic_table`, `parity`, `parity_density`, `learning_curve` |
+| **Screening & models** | Property trade-offs, parity accuracy, data efficiency | `ashby`, `chem_space`, `periodic_table`, `parity`, `parity_density`, `learning_curve`, `cumulative_error` |
+| **Physics & astronomy** | Nuclear stability, sky and star surveys, transits, quantum states, fits | `nuclides`, `cutout`, `light_curve`, `astro_spectrum`, `hr_diagram`, `sky_map`, `arpes`, `hysteresis`, `hist_ratio`, `bloch`, `corner` |
 
 ---
 
