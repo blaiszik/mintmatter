@@ -83,6 +83,18 @@ def test_periodic_table_log_scale() -> None:
         mm.periodic_table({"C": 5, "Fe": 0}, log=True)
 
 
+@pytest.mark.parametrize("top", [1100, 2500, 5554, 9999])
+def test_periodic_table_log_key_labels_never_meet(top: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The powers of ten are placed by measured width, so a wide fallback font is safe too."""
+    from matplotlib import font_manager as fm
+
+    wide = fm.fontManager.findfont(fm.FontProperties(family="DejaVu Sans"))
+    monkeypatch.setattr(fm.fontManager, "findfont", lambda *a, **k: wide)
+    values = {"H": 1, "C": top, "Fe": 60}
+    exp = mint.explain("Counts by element", mm.periodic_table(values, fmt=",.0f", log=True), width="narrow")
+    assert not [i for i in exp.summary()["issues"] if "overlap" in i["rule"]]
+
+
 def test_clay_keeps_colour_for_the_atoms_you_name() -> None:
     from mintmatter._render3d import element_color_radius
 

@@ -1402,9 +1402,18 @@ def periodic_table(
                 ax.add_patch(Rectangle((x0 + bar_w * i / steps, bar_y), bar_w / steps * 1.02, bar_h,
                                        facecolor=cmap((i + 0.5) / steps), edgecolor="none", zorder=3))  # fmt: skip
             marks = [(0.0, lo, "left"), (0.5, lo + 0.5 * (hi - lo), "center"), (1.0, hi, "right")]
-            if log:  # the ends, and the powers of ten with room between them
-                tens = [10.0**k for k in range(math.ceil(math.log10(lo)), math.floor(math.log10(hi)) + 1)]
-                marks = [marks[0], *((float(norm(v)), v, "center") for v in tens if 0.14 < float(norm(v)) < 0.82), marks[2]]
+            if log:  # the ends, and the powers of ten whose measured labels fit between them
+                def label_w(v: float) -> float:
+                    return m.text_mm(_fmt(v, fmt), m.tick_pt) / (bar_w * pitch)
+
+                gap = m.text_mm("00", m.tick_pt) / (bar_w * pitch)
+                inner, left, right = [], label_w(lo) + gap, 1.0 - label_w(hi) - gap
+                for k in range(math.ceil(math.log10(lo)), math.floor(math.log10(hi)) + 1):
+                    at, half = float(norm(10.0**k)), label_w(10.0**k) / 2
+                    if at - half >= left and at + half <= right:
+                        inner.append((at, 10.0**k, "center"))
+                        left = at + half + gap
+                marks = [marks[0], *inner, marks[2]]
             for frac, at, ha in marks:
                 ax.text(x0 + frac * bar_w, bar_y - 0.08, _fmt(at, fmt), ha=ha, va="top",
                         fontsize=m.tick_pt, color=m.theme.ink, zorder=5)  # fmt: skip
