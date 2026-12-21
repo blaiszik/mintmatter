@@ -4,15 +4,22 @@ All notable changes to `mintmatter` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-21
 
 ### Added
+- **Astronomy panels:** `cutout`, `light_curve`, `astro_spectrum`, `hr_diagram` and `sky_map`, with a pure-Python FITS reader behind `mm.read`.
+- **Physics panels:** `arpes`, `hysteresis`, `hist_ratio`, `bloch` and `corner`.
+- **Ten audit rules** for the new astronomy and physics kinds, and support for the `aas`, `mnras` and `aip` journal presets.
+- **Gallery plates N and O:** Real TESS and Gaia data beside labelled synthetic panels.
 - **`matter.specimens`:** A cabinet of molecules or clusters, all at one scale. The view is chosen to show the coloured atoms.
 - **`matter.spectrum_strip`:** A visible spectrum folded into rows of its own colours, with Fraunhofer lines marked in air or vacuum wavelengths (`FRAUNHOFER_NM`).
 - **`matter.nuclides`:** The chart of nuclides, coloured by half-life.
 - **`render_style="clay"`:** Matte grey atoms, with a glossy colour for the ones named in `atom_colors`.
 - **`mm.periodic_table(log=True)`:** A log colour scale for counts that span decades.
 - **Gallery plates R and S:** Seven posters on OMol25, OPoly26, TSIS-1 HSRS and NUBASE2020 data.
+
+### Changed
+- **Requires `mintfig>=0.7.0`**, for the new journals and `mint.poster`.
 
 ## [0.2.0] - 2026-12-03
 

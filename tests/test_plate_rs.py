@@ -98,7 +98,6 @@ def test_vendored_data_matches_its_manifest() -> None:
         assert info["license"] and info["credit"] and info["retrieved_at"]
 
 
-@pytest.mark.skipif(not hasattr(mint, "poster"), reason="the plates need mintfig newer than 0.6.0")
 @pytest.mark.parametrize(
     ("module", "plate"),
     [("plate_r_field_notes", p) for p in ("metals", "elements", "ions", "polymers", "chain")]
