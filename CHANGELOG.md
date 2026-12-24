@@ -4,6 +4,11 @@ All notable changes to `mintmatter` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [Unreleased]
+
+### Added
+- **Gallery plate T (`gallery/plate_t_compose.py`):** Five instrument files (CIF, powder pattern, impedance, cyclic voltammetry, charge–discharge) passed by path to mintfig's new `mint.compose`, which returns one journal plate with a legend. All `matter.*` kinds can join such a plate. Needs the mintfig release after 0.7.0.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
